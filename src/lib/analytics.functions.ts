@@ -17,6 +17,10 @@ export const trackEvent = createServerFn({ method: "POST" })
     // Never trust a client-supplied user id: resolve it from the request session.
     const { getVerifiedUserId } = await import("./analytics.server");
     const verifiedUserId = await getVerifiedUserId();
+    // Internal-only hashed IP, used solely to throttle paid AI chat calls for
+    // guests. Never selected into admin metrics or the CSV export.
+    const { hashClientIp } = await import("./rate-limit.server");
+    const ipHash = verifiedUserId ? null : await hashClientIp();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("usage_events").insert({
       event_name: data.eventName,
@@ -26,6 +30,7 @@ export const trackEvent = createServerFn({ method: "POST" })
       detail: data.detail ?? null,
       visitor_id: data.visitorId ?? null,
       user_id: verifiedUserId,
+      ip_hash: ipHash,
     });
     if (error) {
       console.error("trackEvent insert failed", error.message);
