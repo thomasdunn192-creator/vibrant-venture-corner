@@ -1,7 +1,7 @@
 import { getRequestIP } from "@tanstack/react-start/server";
 
 /** Requests allowed per window, per caller (user id, or hashed IP for guests). */
-export const CHAT_RATE_LIMIT_MAX = 15;
+export const CHAT_RATE_LIMIT_MAX = 30;
 /** Rate limit window in minutes. */
 export const CHAT_RATE_LIMIT_WINDOW_MINUTES = 5;
 
