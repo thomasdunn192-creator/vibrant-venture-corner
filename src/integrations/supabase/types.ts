@@ -105,6 +105,7 @@ export type Database = {
           event_name: string
           filament_type: string | null
           id: string
+          ip_hash: string | null
           page_path: string | null
           printer_id: string | null
           user_id: string | null
@@ -116,6 +117,7 @@ export type Database = {
           event_name: string
           filament_type?: string | null
           id?: string
+          ip_hash?: string | null
           page_path?: string | null
           printer_id?: string | null
           user_id?: string | null
@@ -127,6 +129,7 @@ export type Database = {
           event_name?: string
           filament_type?: string | null
           id?: string
+          ip_hash?: string | null
           page_path?: string | null
           printer_id?: string | null
           user_id?: string | null
