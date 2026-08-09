@@ -29,7 +29,7 @@ const chatInputSchema = z.object({
       content: z.string().max(MAX_MESSAGE_LENGTH),
     }),
   ).max(5),
-  topic: z.string().optional(),
+  topic: z.string().max(200).optional(),
   imageDataUrl: z
     .string()
     .max(MAX_IMAGE_DATA_URL_LENGTH)
