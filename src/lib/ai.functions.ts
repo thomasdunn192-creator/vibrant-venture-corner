@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { generateText } from "ai";
 import { z } from "zod";
-import { createLovableAiGatewayProvider } from "./ai.server";
+import { buildSystemContext, createLovableAiGatewayProvider } from "./ai.server";
+import { assertChatRateLimit } from "./rate-limit.server";
 import { MAX_IMAGE_DATA_URL_LENGTH, MAX_MESSAGE_LENGTH } from "./ai-limits";
 import type { FilamentProfile } from "./filaments";
 import type { PrinterId } from "./printers";
@@ -42,6 +43,9 @@ const chatInputSchema = z.object({
 export const chatWithAssistant = createServerFn({ method: "POST" })
   .inputValidator((data) => chatInputSchema.parse(data))
   .handler(async ({ data }) => {
+    // Throttle before spending a paid AI request.
+    await assertChatRateLimit();
+
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) {
       throw new Error("AI assistant is not configured.");
