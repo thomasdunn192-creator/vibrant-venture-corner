@@ -9,6 +9,7 @@ import {
   Trash2,
   Check,
   CircleAlert,
+  ChevronDown,
 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -153,6 +154,9 @@ function NumberField({
   );
 }
 
+/** Where the collapsed/expanded state of the printer-limits notice is remembered. */
+const LIMITS_NOTICE_KEY = "printops-limits-notice";
+
 function FilamentPage() {
   const {
     settings,
@@ -170,6 +174,27 @@ function FilamentPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   /** True once the user has edited something for the current printer + filament. */
   const [edited, setEdited] = useState(false);
+  /** Whether the printer-limits notice is collapsed; remembered on this device. */
+  const [limitsMinimized, setLimitsMinimized] = useState(false);
+
+  useEffect(() => {
+    try {
+      setLimitsMinimized(localStorage.getItem(LIMITS_NOTICE_KEY) === "minimized");
+    } catch {
+      /* storage unavailable — leave the notice expanded */
+    }
+  }, []);
+
+  const toggleLimitsNotice = () => {
+    const next = !limitsMinimized;
+    setLimitsMinimized(next);
+    try {
+      localStorage.setItem(LIMITS_NOTICE_KEY, next ? "minimized" : "expanded");
+    } catch {
+      /* storage unavailable — the choice still applies for this visit */
+    }
+  };
+
   const isCustom = !isBuiltInFilament(settings.selectedFilamentType);
   const track = useTrackEvent();
 
@@ -299,19 +324,37 @@ function FilamentPage() {
           </div>
         </div>
 
-        <div className="mb-6 rounded-lg border border-border bg-muted/40 px-4 py-3">
-          <div className="flex items-start gap-2">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-            <p className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">Stay inside your printer's limits.</span>{" "}
-              We recommend against running filaments that exceed what the {printer.shortName} is
-              rated for — hotend up to {printer.maxNozzleTemp}°C, bed up to {printer.maxBedTemp}°C
-              {printer.hasEnclosure || printer.hasHeatedChamber ? ", enclosed chamber" : ", open frame"}.
-              Pushing past those ratings risks damaging the hotend, bed, or wiring and usually gives
-              warped, weak parts. If a material needs more than your machine offers, pick a
-              lower-temperature filament instead.
-            </p>
-          </div>
+        <div className="mb-6 rounded-lg border border-border bg-muted/40">
+          <button
+            type="button"
+            onClick={toggleLimitsNotice}
+            aria-expanded={!limitsMinimized}
+            aria-controls="printer-limits-notice"
+            className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm"
+          >
+            <ShieldAlert className="h-4 w-4 shrink-0 text-primary" />
+            <span className="font-medium text-foreground">Stay inside your printer's limits.</span>
+            <ChevronDown
+              className={cn(
+                "ml-auto h-4 w-4 shrink-0 text-muted-foreground transition-transform",
+                limitsMinimized && "-rotate-90",
+              )}
+            />
+          </button>
+          {!limitsMinimized && (
+            <div id="printer-limits-notice" className="px-4 pb-3">
+              <p className="pl-6 text-sm text-muted-foreground">
+                We recommend against running filaments that exceed what the {printer.shortName} is
+                rated for — hotend up to {printer.maxNozzleTemp}°C, bed up to {printer.maxBedTemp}°C
+                {printer.hasEnclosure || printer.hasHeatedChamber
+                  ? ", enclosed chamber"
+                  : ", open frame"}
+                . Pushing past those ratings risks damaging the hotend, bed, or wiring and usually
+                gives warped, weak parts. If a material needs more than your machine offers, pick a
+                lower-temperature filament instead.
+              </p>
+            </div>
+          )}
         </div>
 
         {capabilityWarnings.length > 0 && (
