@@ -1,11 +1,13 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { BarChart3, Download, RefreshCw } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { RECENT_LIMITS, RECENT_RANGES, type RecentRange } from "@/lib/metrics-options";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getUsageMetrics, isCurrentUserAdmin, type CountRow, type UsageMetrics } from "@/lib/analytics.functions";
 
@@ -115,11 +117,14 @@ function downloadCsv(metrics: UsageMetrics, range: string) {
 
 function AdminPage() {
   const [range, setRange] = useState<(typeof RANGES)[number]["value"]>("7d");
+  const [recentRange, setRecentRange] = useState<RecentRange>("dashboard");
+  const [recentLimit, setRecentLimit] = useState<(typeof RECENT_LIMITS)[number]>(30);
   const fetchMetrics = useServerFn(getUsageMetrics);
 
   const { data, isLoading, error, refetch, isFetching } = useQuery({
-    queryKey: ["usage-metrics", range],
-    queryFn: () => fetchMetrics({ data: { range } }),
+    queryKey: ["usage-metrics", range, recentRange, recentLimit],
+    queryFn: () => fetchMetrics({ data: { range, recentRange, recentLimit } }),
+    placeholderData: keepPreviousData,
   });
 
   const forbidden = error instanceof Error && /forbidden/i.test(error.message);
@@ -276,11 +281,41 @@ function AdminPage() {
             </div>
 
             <Card>
-              <CardHeader>
-                <CardTitle>Recent activity</CardTitle>
-                <CardDescription>Latest 30 events</CardDescription>
+              <CardHeader className="gap-3">
+                <div>
+                  <CardTitle>Recent activity</CardTitle>
+                  <CardDescription aria-live="polite">
+                    {isFetching ? "Updating recent activity…" : <>Showing {data.recent.length} of up to {recentLimit} latest events · {recentRange === "dashboard" ? RANGES.find((r) => r.value === range)?.label : RECENT_RANGES.find((r) => r.value === recentRange)?.label}</>}
+                  </CardDescription>
+                </div>
+                <div className="flex flex-wrap items-end gap-3">
+                  <div className="space-y-1">
+                    <label htmlFor="recent-activity-range" className="text-sm text-muted-foreground">Time range</label>
+                    <Select value={recentRange} onValueChange={(value) => {
+                      const option = RECENT_RANGES.find((r) => r.value === value);
+                      if (option) setRecentRange(option.value);
+                    }}>
+                      <SelectTrigger id="recent-activity-range" className="w-48"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {RECENT_RANGES.map((r) => <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="recent-activity-limit" className="text-sm text-muted-foreground">Number of events</label>
+                    <Select value={String(recentLimit)} onValueChange={(value) => {
+                      const limit = RECENT_LIMITS.find((n) => String(n) === value);
+                      if (limit !== undefined) setRecentLimit(limit);
+                    }}>
+                      <SelectTrigger id="recent-activity-limit" className="w-36"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {RECENT_LIMITS.map((limit) => <SelectItem key={limit} value={String(limit)}>{limit} events</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
               </CardHeader>
-              <CardContent className="overflow-x-auto">
+              <CardContent className="overflow-x-auto" aria-busy={isFetching}>
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border text-left text-xs uppercase text-muted-foreground">

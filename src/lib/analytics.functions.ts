@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { activityRangeStart, metricsInputSchema } from "./metrics-options";
 
 const trackInputSchema = z.object({
   eventName: z.string().min(1).max(64),
@@ -38,10 +39,6 @@ export const trackEvent = createServerFn({ method: "POST" })
     }
     return { ok: true as const };
   });
-
-const metricsInputSchema = z.object({
-  range: z.enum(["24h", "7d", "30d", "all"]),
-});
 
 export interface CountRow {
   label: string;
@@ -99,7 +96,7 @@ export const getUsageMetrics = createServerFn({ method: "POST" })
     if (roleError) throw new Error("Could not verify permissions.");
     if (!roleRows || roleRows.length === 0) throw new Error("Forbidden");
 
-    const since = rangeStart(data.range);
+    const since = activityRangeStart(data.range);
     let query = context.supabase
       .from("usage_events")
       .select("id, event_name, page_path, printer_id, filament_type, detail, visitor_id, user_id, created_at")
@@ -111,6 +108,20 @@ export const getUsageMetrics = createServerFn({ method: "POST" })
     if (error) throw new Error("Could not load usage data.");
 
     const events = rows ?? [];
+    const recentRange = data.recentRange === "dashboard" ? data.range : data.recentRange;
+    let recentEvents = events.slice(0, data.recentLimit);
+    if (recentRange !== data.range) {
+      let recentQuery = context.supabase
+        .from("usage_events")
+        .select("id, event_name, page_path, printer_id, filament_type, detail, visitor_id, user_id, created_at")
+        .order("created_at", { ascending: false })
+        .limit(data.recentLimit);
+      const recentSince = activityRangeStart(recentRange);
+      if (recentSince) recentQuery = recentQuery.gte("created_at", recentSince);
+      const { data: recentRows, error: recentError } = await recentQuery;
+      if (recentError) throw new Error("Could not load recent activity.");
+      recentEvents = recentRows ?? [];
+    }
     const visitors = new Set<string>();
     const users = new Set<string>();
     const perDay = new Map<string, number>();
@@ -202,7 +213,7 @@ export const getUsageMetrics = createServerFn({ method: "POST" })
       chatMessages,
       resets,
       resetAlls,
-      recent: events.slice(0, 30).map((row) => ({
+      recent: recentEvents.map((row) => ({
         id: row.id,
         eventName: row.event_name,
         pagePath: row.page_path,
@@ -213,12 +224,6 @@ export const getUsageMetrics = createServerFn({ method: "POST" })
       })),
     };
   });
-
-function rangeStart(range: "24h" | "7d" | "30d" | "all"): string | null {
-  if (range === "all") return null;
-  const hours = range === "24h" ? 24 : range === "7d" ? 24 * 7 : 24 * 30;
-  return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
-}
 
 /** ISO-ish week bucket label, e.g. "2026-W32". */
 function weekLabel(createdAt: string): string {

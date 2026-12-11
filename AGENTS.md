@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep usage-metrics range options and validation in a browser-safe shared module; recent activity can use its own bounded count and time range without changing dashboard aggregates.
