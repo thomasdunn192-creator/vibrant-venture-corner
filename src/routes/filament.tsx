@@ -397,13 +397,6 @@ function FilamentPage() {
               </p>
             )}
 
-            {isModified(profile) && (
-              <div className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-primary">
-                You have modified the default values for this filament. Use the reset button to
-                restore them.
-              </div>
-            )}
-
             <div className="grid gap-4 sm:grid-cols-2">
               <NumberField
                 label="Nozzle temperature"
@@ -495,6 +488,13 @@ function FilamentPage() {
             <p className="text-xs text-muted-foreground">
               Starting points — fine-tune for your specific filament brand.
             </p>
+
+            {isModified(profile) && (
+              <div className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-primary">
+                You have modified the default values for this filament. Use the reset button to
+                restore them.
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
