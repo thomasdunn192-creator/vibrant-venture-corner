@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { activityRangeStart, metricsInputSchema } from "./metrics-options";
+import { activityRangeStart, metricsInputSchema, recentLimitValue } from "./metrics-options";
 
 const trackInputSchema = z.object({
   eventName: z.string().min(1).max(64),
@@ -111,13 +111,15 @@ export const getUsageMetrics = createServerFn({ method: "POST" })
 
     const events = rows ?? [];
     const recentRange = data.recentRange === "dashboard" ? data.range : data.recentRange;
-    let recentEvents = events.slice(0, data.recentLimit);
+    // "all" lifts the count cap; recentLimitValue keeps a safety ceiling on rows.
+    const recentCap = recentLimitValue(data.recentLimit);
+    let recentEvents = events.slice(0, recentCap);
     if (recentRange !== data.range) {
       let recentQuery = context.supabase
         .from("usage_events")
         .select("id, event_name, page_path, printer_id, filament_type, detail, visitor_id, user_id, created_at")
         .order("created_at", { ascending: false })
-        .limit(data.recentLimit);
+        .limit(recentCap);
       const recentSince = activityRangeStart(recentRange);
       if (recentSince) recentQuery = recentQuery.gte("created_at", recentSince);
       const { data: recentRows, error: recentError } = await recentQuery;

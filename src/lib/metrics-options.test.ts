@@ -1,6 +1,13 @@
 // @ts-ignore -- bun provides this module at test time
 import { expect, test } from "bun:test";
-import { activityRangeStart, metricsInputSchema, RECENT_LIMITS } from "./metrics-options";
+import {
+  activityRangeStart,
+  metricsInputSchema,
+  recentLimitLabel,
+  recentLimitValue,
+  RECENT_ACTIVITY_CAP,
+  RECENT_LIMITS,
+} from "./metrics-options";
 
 test("recent activity defaults to 30 events within the dashboard range", () => {
   expect(metricsInputSchema.parse({ range: "7d" })).toEqual({ range: "7d", recentRange: "dashboard", recentLimit: 30 });
@@ -11,6 +18,14 @@ test("recent activity accepts each offered count and rejects unbounded counts", 
     expect(metricsInputSchema.parse({ range: "7d", recentLimit }).recentLimit).toBe(recentLimit);
   }
   expect(metricsInputSchema.safeParse({ range: "7d", recentLimit: 10000 }).success).toBe(false);
+});
+
+test("the all option removes the count cap but keeps a safety ceiling", () => {
+  expect(metricsInputSchema.parse({ range: "7d", recentLimit: "all" }).recentLimit).toBe("all");
+  expect(recentLimitValue("all")).toBe(RECENT_ACTIVITY_CAP);
+  expect(recentLimitValue(30)).toBe(30);
+  expect(recentLimitLabel("all")).toBe("All events");
+  expect(recentLimitLabel(250)).toBe("250 events");
 });
 
 test("recent activity supports a time range independent of the dashboard", () => {

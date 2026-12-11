@@ -7,7 +7,7 @@ import { BarChart3, Download, RefreshCw } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { RECENT_LIMITS, RECENT_RANGES, type RecentRange } from "@/lib/metrics-options";
+import { RECENT_LIMITS, RECENT_RANGES, recentLimitLabel, type RecentLimit, type RecentRange } from "@/lib/metrics-options";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getUsageMetrics, isCurrentUserAdmin, type CountRow, type UsageMetrics } from "@/lib/analytics.functions";
 
@@ -118,7 +118,7 @@ function downloadCsv(metrics: UsageMetrics, range: string) {
 function AdminPage() {
   const [range, setRange] = useState<(typeof RANGES)[number]["value"]>("7d");
   const [recentRange, setRecentRange] = useState<RecentRange>("dashboard");
-  const [recentLimit, setRecentLimit] = useState<(typeof RECENT_LIMITS)[number]>(30);
+  const [recentLimit, setRecentLimit] = useState<RecentLimit>(30);
   const fetchMetrics = useServerFn(getUsageMetrics);
 
   const { data, isLoading, error, refetch, isFetching } = useQuery({
@@ -285,7 +285,7 @@ function AdminPage() {
                 <div>
                   <CardTitle>Recent activity</CardTitle>
                   <CardDescription aria-live="polite">
-                    {isFetching ? "Updating recent activity…" : <>Showing {data.recent.length} of up to {recentLimit} latest events · {recentRange === "dashboard" ? RANGES.find((r) => r.value === range)?.label : RECENT_RANGES.find((r) => r.value === recentRange)?.label}</>}
+                    {isFetching ? "Updating recent activity…" : <>Showing {data.recent.length} {recentLimit === "all" ? "latest events" : `of up to ${recentLimit} latest events`} · {recentRange === "dashboard" ? RANGES.find((r) => r.value === range)?.label : RECENT_RANGES.find((r) => r.value === recentRange)?.label}</>}
                   </CardDescription>
                 </div>
                 <div className="flex flex-wrap items-end gap-3">
@@ -309,7 +309,7 @@ function AdminPage() {
                     }}>
                       <SelectTrigger id="recent-activity-limit" className="w-36"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        {RECENT_LIMITS.map((limit) => <SelectItem key={limit} value={String(limit)}>{limit} events</SelectItem>)}
+                        {RECENT_LIMITS.map((limit) => <SelectItem key={limit} value={String(limit)}>{recentLimitLabel(limit)}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
