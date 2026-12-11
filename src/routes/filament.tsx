@@ -378,25 +378,6 @@ function FilamentPage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
-            {edited && (
-              <p
-                aria-live="polite"
-                className={cn(
-                  "flex items-center gap-1.5 text-xs",
-                  saveError ? "text-destructive" : "text-muted-foreground",
-                )}
-              >
-                {saveError ? (
-                  <CircleAlert className="h-3.5 w-3.5 shrink-0" />
-                ) : (
-                  <Check className="h-3.5 w-3.5 shrink-0" />
-                )}
-                {saveError
-                  ? "Couldn't save changes on this device"
-                  : "Changes saved on this device"}
-              </p>
-            )}
-
             <div className="grid gap-4 sm:grid-cols-2">
               <NumberField
                 label="Nozzle temperature"
@@ -488,6 +469,25 @@ function FilamentPage() {
             <p className="text-xs text-muted-foreground">
               Starting points — fine-tune for your specific filament brand.
             </p>
+
+            {edited && (
+              <p
+                aria-live="polite"
+                className={cn(
+                  "flex items-center gap-1.5 text-xs",
+                  saveError ? "text-destructive" : "text-muted-foreground",
+                )}
+              >
+                {saveError ? (
+                  <CircleAlert className="h-3.5 w-3.5 shrink-0" />
+                ) : (
+                  <Check className="h-3.5 w-3.5 shrink-0" />
+                )}
+                {saveError
+                  ? "Couldn't save changes on this device"
+                  : "Changes saved on this device"}
+              </p>
+            )}
 
             {isModified(profile) && (
               <div className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-primary">
