@@ -14,7 +14,7 @@ export interface ChatMessage {
 
 const chatInputSchema = z.object({
   printerId: z.string(),
-  filamentType: z.string(),
+  filamentType: z.string().max(40),
   profile: z.object({
     nozzleTempC: z.object({ current: z.number() }),
     bedTempC: z.object({ current: z.number() }),

@@ -8,6 +8,9 @@ import {
   type PrinterOverride,
 } from "./printers";
 import {
+  FILAMENT_TYPES,
+  MAX_CUSTOM_FILAMENTS,
+  type CustomFilament,
   type FilamentProfile,
   type FilamentType,
   getAllDefaultProfiles,
@@ -25,6 +28,8 @@ export interface AppSettings {
   printerOverrides: Record<PrinterId, PrinterOverride>;
   /** Printers the user created. */
   customPrinters: Printer[];
+  /** Filaments the user created; available on every printer. */
+  customFilaments: CustomFilament[];
 }
 
 const STEP_COUNTS: Record<string, number> = {
@@ -50,6 +55,7 @@ export function createDefaultSettings(): AppSettings {
     setupProgress,
     printerOverrides: {},
     customPrinters: [],
+    customFilaments: [],
   };
 }
 
@@ -65,15 +71,30 @@ function ensurePrinterData(settings: AppSettings): AppSettings {
   const setupProgress = { ...settings.setupProgress };
   for (const id of ids) {
     if (!profiles[id]) {
-      profiles[id] = getAllDefaultProfiles(id);
+      profiles[id] = getAllDefaultProfiles(id, settings.customFilaments);
       changed = true;
+    } else {
+      for (const f of settings.customFilaments) {
+        if (!profiles[id]![f.name]) {
+          profiles[id] = {
+            ...profiles[id]!,
+            [f.name]: getDefaultProfile(id, f.name, settings.customFilaments),
+          };
+          changed = true;
+        }
+      }
     }
     if (!setupProgress[id] || setupProgress[id]!.length !== stepCountFor(id)) {
       setupProgress[id] = Array(stepCountFor(id)).fill(false);
       changed = true;
     }
   }
-  return changed ? { ...settings, profiles, setupProgress } : settings;
+  const knownFilaments = [...FILAMENT_TYPES, ...settings.customFilaments.map((f) => f.name)] as string[];
+  const selectedFilamentType = knownFilaments.includes(settings.selectedFilamentType)
+    ? settings.selectedFilamentType
+    : "PLA";
+  if (selectedFilamentType !== settings.selectedFilamentType) changed = true;
+  return changed ? { ...settings, profiles, setupProgress, selectedFilamentType } : settings;
 }
 
 export function loadSettings(): AppSettings {
@@ -90,6 +111,7 @@ export function loadSettings(): AppSettings {
       setupProgress: { ...defaults.setupProgress, ...(parsed.setupProgress ?? {}) },
       printerOverrides: parsed.printerOverrides ?? {},
       customPrinters: parsed.customPrinters ?? [],
+      customFilaments: Array.isArray(parsed.customFilaments) ? parsed.customFilaments : [],
     });
   } catch {
     return createDefaultSettings();
@@ -107,7 +129,10 @@ export function getProfile(
   printerId: PrinterId,
   filamentType: FilamentType,
 ): FilamentProfile {
-  return settings.profiles[printerId]?.[filamentType] ?? getDefaultProfile(printerId, filamentType);
+  return (
+    settings.profiles[printerId]?.[filamentType] ??
+    getDefaultProfile(printerId, filamentType, settings.customFilaments)
+  );
 }
 
 export function getSetupProgress(settings: AppSettings, printerId: PrinterId): boolean[] {
@@ -147,12 +172,13 @@ export function useAppSettings() {
   const updateProfile = useCallback(
     (printerId: PrinterId, type: FilamentType, patch: Partial<FilamentProfile>) => {
       setSettingsState((prev) => {
-        const base = prev.profiles[printerId] ?? getAllDefaultProfiles(printerId);
+        const base = prev.profiles[printerId] ?? getAllDefaultProfiles(printerId, prev.customFilaments);
+        const current = base[type] ?? getDefaultProfile(printerId, type, prev.customFilaments);
         return {
           ...prev,
           profiles: {
             ...prev.profiles,
-            [printerId]: { ...base, [type]: { ...base[type], ...patch } },
+            [printerId]: { ...base, [type]: { ...current, ...patch } },
           },
         };
       });
@@ -162,12 +188,12 @@ export function useAppSettings() {
 
   const resetProfile = useCallback((printerId: PrinterId, type: FilamentType) => {
     setSettingsState((prev) => {
-      const base = prev.profiles[printerId] ?? getAllDefaultProfiles(printerId);
+      const base = prev.profiles[printerId] ?? getAllDefaultProfiles(printerId, prev.customFilaments);
       return {
         ...prev,
         profiles: {
           ...prev.profiles,
-          [printerId]: { ...base, [type]: getDefaultProfile(printerId, type) },
+          [printerId]: { ...base, [type]: getDefaultProfile(printerId, type, prev.customFilaments) },
         },
       };
     });
@@ -176,7 +202,10 @@ export function useAppSettings() {
   const resetAllProfilesForPrinter = useCallback((printerId: PrinterId) => {
     setSettingsState((prev) => ({
       ...prev,
-      profiles: { ...prev.profiles, [printerId]: getAllDefaultProfiles(printerId) },
+      profiles: {
+        ...prev.profiles,
+        [printerId]: getAllDefaultProfiles(printerId, prev.customFilaments),
+      },
     }));
   }, []);
 
@@ -236,6 +265,42 @@ export function useAppSettings() {
     });
   }, []);
 
+  /** Returns false when the cap is reached or the name is taken. */
+  const addCustomFilament = useCallback((filament: CustomFilament): boolean => {
+    let ok = false;
+    setSettingsState((prev) => {
+      const taken = [...FILAMENT_TYPES, ...prev.customFilaments.map((f) => f.name)].some(
+        (n) => n.toLowerCase() === filament.name.toLowerCase(),
+      );
+      if (taken || prev.customFilaments.length >= MAX_CUSTOM_FILAMENTS) return prev;
+      ok = true;
+      return ensurePrinterData({
+        ...prev,
+        customFilaments: [...prev.customFilaments, filament],
+        selectedFilamentType: filament.name,
+      });
+    });
+    return ok;
+  }, []);
+
+  const deleteCustomFilament = useCallback((name: string) => {
+    setSettingsState((prev) => {
+      if (!prev.customFilaments.some((f) => f.name === name)) return prev;
+      const profiles: AppSettings["profiles"] = {};
+      for (const [id, table] of Object.entries(prev.profiles)) {
+        const next = { ...table };
+        delete next[name];
+        profiles[id] = next;
+      }
+      return ensurePrinterData({
+        ...prev,
+        customFilaments: prev.customFilaments.filter((f) => f.name !== name),
+        profiles,
+        selectedFilamentType: prev.selectedFilamentType === name ? "PLA" : prev.selectedFilamentType,
+      });
+    });
+  }, []);
+
   /** Applies printer edits pulled down from the user's account. */
   const applyRemotePrinterState = useCallback(
     (overrides: Record<PrinterId, PrinterOverride>, customPrinters: Printer[]) => {
@@ -269,5 +334,7 @@ export function useAppSettings() {
     addCustomPrinter,
     deleteCustomPrinter,
     applyRemotePrinterState,
+    addCustomFilament,
+    deleteCustomFilament,
   };
 }

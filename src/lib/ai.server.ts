@@ -9,6 +9,8 @@ export function buildSystemContext(
   topic?: string,
   hasPhoto?: boolean,
 ): string {
+  // Custom filament names are user text: keep them on one line in the prompt.
+  filamentType = filamentType.replace(/[\r\n\u2028\u2029]+/g, " ").trim();
   const chamberInfo = profile.chamberTempC.applicable
     ? `Chamber temp: ${profile.chamberTempC.current}°C`
     : "No heated chamber";

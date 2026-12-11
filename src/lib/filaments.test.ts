@@ -1,0 +1,34 @@
+// @ts-ignore -- bun provides this module at test time
+import { describe, expect, test } from "bun:test";
+import {
+  analyticsFilamentLabel,
+  filamentNeedsEnclosure,
+  getDefaultProfile,
+  validateCustomFilamentName,
+} from "./filaments";
+
+const pc = { name: "PC Blend", needsEnclosure: true, values: { nozzleTempC: 270, bedTempC: 110, printSpeedMmS: 60, fanSpeedPercent: 10, retractionDistanceMm: 1, retractionSpeedMmS: 30 } };
+
+describe("custom filaments", () => {
+  test("names over 30 chars are rejected", () => {
+    expect(validateCustomFilamentName("x".repeat(31), [])).not.toBeNull();
+  });
+  test("duplicate names are rejected case-insensitively", () => {
+    expect(validateCustomFilamentName(" pla ", ["PLA"])).not.toBeNull();
+  });
+  test("line breaks are rejected", () => {
+    expect(validateCustomFilamentName("a\nb", [])).not.toBeNull();
+  });
+  test("custom names go to analytics as Custom", () => {
+    expect(analyticsFilamentLabel("PC Blend")).toBe("Custom");
+    expect(analyticsFilamentLabel("PETG")).toBe("PETG");
+  });
+  test("enclosure flag: ABS built-in true, custom uses its checkbox", () => {
+    expect(filamentNeedsEnclosure("ABS")).toBe(true);
+    expect(filamentNeedsEnclosure("PLA")).toBe(false);
+    expect(filamentNeedsEnclosure("PC Blend", [pc])).toBe(true);
+  });
+  test("custom defaults are the entered values on any printer", () => {
+    expect(getDefaultProfile("bambu-p1s", "PC Blend", [pc]).nozzleTempC.default).toBe(270);
+  });
+});

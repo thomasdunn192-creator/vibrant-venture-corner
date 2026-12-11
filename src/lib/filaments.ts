@@ -9,7 +9,87 @@ export const FILAMENT_TYPES = [
   "Nylon",
 ] as const;
 
-export type FilamentType = (typeof FILAMENT_TYPES)[number];
+export type BuiltInFilamentType = (typeof FILAMENT_TYPES)[number];
+/** Built-in names plus any user-created filament name. */
+export type FilamentType = string;
+
+export const MAX_CUSTOM_FILAMENTS = 20;
+export const CUSTOM_FILAMENT_NAME_MAX = 30;
+/** Built-ins that warp or crack without an enclosure. */
+const ENCLOSURE_BUILT_INS: readonly string[] = ["ABS", "ASA", "Nylon"];
+
+export interface FilamentValues {
+  nozzleTempC: number;
+  bedTempC: number;
+  printSpeedMmS: number;
+  fanSpeedPercent: number;
+  retractionDistanceMm: number;
+  retractionSpeedMmS: number;
+  chamberTempC?: number;
+}
+
+export interface CustomFilament {
+  name: string;
+  needsEnclosure: boolean;
+  values: FilamentValues;
+}
+
+/** Shared min/max for every filament number field. */
+export const FIELD_LIMITS: Record<keyof FilamentValues, { min: number; max: number }> = {
+  nozzleTempC: { min: 150, max: 350 },
+  bedTempC: { min: 0, max: 150 },
+  printSpeedMmS: { min: 5, max: 600 },
+  fanSpeedPercent: { min: 0, max: 100 },
+  retractionDistanceMm: { min: 0, max: 10 },
+  retractionSpeedMmS: { min: 5, max: 100 },
+  chamberTempC: { min: 0, max: 80 },
+};
+
+export function isBuiltInFilament(type: string): type is BuiltInFilamentType {
+  return (FILAMENT_TYPES as readonly string[]).includes(type);
+}
+
+/** Analytics never receives custom names. */
+export function analyticsFilamentLabel(type: string | undefined): string | undefined {
+  if (type === undefined) return undefined;
+  return isBuiltInFilament(type) ? type : "Custom";
+}
+
+export function filamentNeedsEnclosure(type: string, customFilaments: CustomFilament[] = []): boolean {
+  if (isBuiltInFilament(type)) return ENCLOSURE_BUILT_INS.includes(type);
+  return customFilaments.find((f) => f.name === type)?.needsEnclosure ?? false;
+}
+
+/** Returns an error message, or null when the name is acceptable. */
+export function validateCustomFilamentName(raw: string, existing: string[]): string | null {
+  const name = raw.trim();
+  if (name.length === 0) return "Enter a name.";
+  if (name.length > CUSTOM_FILAMENT_NAME_MAX) return `Keep the name to ${CUSTOM_FILAMENT_NAME_MAX} characters or fewer.`;
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f]/.test(name)) return "The name can't contain line breaks or control characters.";
+  const lower = name.toLowerCase();
+  if (existing.some((n) => n.toLowerCase() === lower)) return "A filament with that name already exists.";
+  return null;
+}
+
+export function validateFilamentValue(field: keyof FilamentValues, value: number): string | null {
+  const { min, max } = FIELD_LIMITS[field];
+  if (!Number.isFinite(value)) return "Enter a number.";
+  if (value < min || value > max) return `Must be between ${min} and ${max}.`;
+  return null;
+}
+
+export function profileToValues(profile: FilamentProfile): FilamentValues {
+  return {
+    nozzleTempC: profile.nozzleTempC.current,
+    bedTempC: profile.bedTempC.current,
+    printSpeedMmS: profile.printSpeedMmS.current,
+    fanSpeedPercent: profile.fanSpeedPercent.current,
+    retractionDistanceMm: profile.retractionDistanceMm.current,
+    retractionSpeedMmS: profile.retractionSpeedMmS.current,
+    ...(profile.chamberTempC.applicable ? { chamberTempC: profile.chamberTempC.current } : {}),
+  };
+}
 
 export interface NumberSetting {
   default: number;
@@ -36,15 +116,7 @@ export interface FilamentProfile {
 export function createDefaultProfile(
   printerId: PrinterId,
   filamentType: FilamentType,
-  values: {
-    nozzleTempC: number;
-    bedTempC: number;
-    printSpeedMmS: number;
-    fanSpeedPercent: number;
-    retractionDistanceMm: number;
-    retractionSpeedMmS: number;
-    chamberTempC?: number;
-  },
+  values: FilamentValues,
 ): FilamentProfile {
   return {
     printerId,
@@ -64,7 +136,7 @@ export function createDefaultProfile(
   };
 }
 
-export const DEFAULT_PROFILES: Record<PrinterId, Record<FilamentType, FilamentProfile>> = {
+export const DEFAULT_PROFILES: Record<PrinterId, Record<BuiltInFilamentType, FilamentProfile>> = {
   "makergear-ultra-one": {
     PLA: createDefaultProfile("makergear-ultra-one", "PLA", {
       nozzleTempC: 205,
@@ -379,18 +451,38 @@ const FALLBACK_PRINTER_ID = "creality-ender-3";
 export function getDefaultProfile(
   printerId: PrinterId,
   filamentType: FilamentType,
+  customFilaments: CustomFilament[] = [],
 ): FilamentProfile {
   const table = DEFAULT_PROFILES[printerId] ?? DEFAULT_PROFILES[FALLBACK_PRINTER_ID]!;
-  const profile = structuredClone(table[filamentType]);
-  profile.printerId = printerId;
-  return profile;
+  if (isBuiltInFilament(filamentType)) {
+    const profile = structuredClone(table[filamentType]);
+    profile.printerId = printerId;
+    return profile;
+  }
+  const custom = customFilaments.find((f) => f.name === filamentType);
+  const base = structuredClone(table.PLA);
+  if (!custom) {
+    base.printerId = printerId;
+    base.filamentType = filamentType;
+    return base;
+  }
+  // Chamber field follows whether this printer's built-in profiles use one.
+  const chamberApplicable = base.chamberTempC.applicable;
+  const { chamberTempC, ...rest } = custom.values;
+  return createDefaultProfile(printerId, filamentType, {
+    ...rest,
+    ...(chamberApplicable ? { chamberTempC: chamberTempC ?? 0 } : {}),
+  });
 }
 
-export function getAllDefaultProfiles(printerId: PrinterId): Record<FilamentType, FilamentProfile> {
-  const entries = FILAMENT_TYPES.map((type) => [type, getDefaultProfile(printerId, type)] as const);
+export function getAllDefaultProfiles(
+  printerId: PrinterId,
+  customFilaments: CustomFilament[] = [],
+): Record<FilamentType, FilamentProfile> {
+  const names = [...FILAMENT_TYPES, ...customFilaments.map((f) => f.name)];
+  const entries = names.map((type) => [type, getDefaultProfile(printerId, type, customFilaments)] as const);
   return Object.fromEntries(entries) as Record<FilamentType, FilamentProfile>;
 }
-
 
 export function cloneProfile(profile: FilamentProfile): FilamentProfile {
   return structuredClone(profile);

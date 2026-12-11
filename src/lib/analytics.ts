@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { trackEvent } from "./analytics.functions";
+import { analyticsFilamentLabel } from "./filaments";
 
 const VISITOR_KEY = "printops-visitor-id";
 
@@ -35,6 +36,10 @@ export function useTrackEvent() {
       void track({
         data: {
           ...payload,
+          // Custom filament names are private; only fixed labels reach analytics.
+          ...(payload.filamentType !== undefined
+            ? { filamentType: analyticsFilamentLabel(payload.filamentType) }
+            : {}),
           pagePath: payload.pagePath ?? (typeof window !== "undefined" ? window.location.pathname : undefined),
           ...(visitorId ? { visitorId } : {}),
         },

@@ -1,12 +1,11 @@
 import { getPrinterById, type PrinterId } from "./printers";
-import type { FilamentProfile, FilamentType } from "./filaments";
+import { filamentNeedsEnclosure, type CustomFilament, type FilamentProfile, type FilamentType } from "./filaments";
 
 export interface CapabilityWarning {
   level: "warning" | "danger";
   message: string;
 }
 
-const HIGH_TEMP_ENCLOSURE_MATERIALS: FilamentType[] = ["ABS", "ASA", "Nylon"];
 
 /**
  * Compares a filament's recommended defaults against the printer's rated
@@ -16,6 +15,7 @@ export function getFilamentCapabilityWarnings(
   printerId: PrinterId,
   filamentType: FilamentType,
   profile: FilamentProfile,
+  customFilaments: CustomFilament[] = [],
 ): CapabilityWarning[] {
   const printer = getPrinterById(printerId);
   const warnings: CapabilityWarning[] = [];
@@ -35,7 +35,7 @@ export function getFilamentCapabilityWarnings(
   }
 
   if (
-    HIGH_TEMP_ENCLOSURE_MATERIALS.includes(filamentType) &&
+    filamentNeedsEnclosure(filamentType, customFilaments) &&
     !printer.hasEnclosure &&
     !printer.hasHeatedChamber
   ) {

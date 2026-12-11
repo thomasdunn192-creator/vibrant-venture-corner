@@ -1,5 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RotateCcw, MoreHorizontal, AlertTriangle, ShieldAlert } from "lucide-react";
+import { useState } from "react";
+import { RotateCcw, MoreHorizontal, AlertTriangle, ShieldAlert, Plus, Trash2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 
 import { Button } from "@/components/ui/button";
@@ -23,7 +43,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { AppShell } from "@/components/app-shell";
 import { PrinterSelector } from "@/components/printer-selector";
 import { useAppSettingsContext } from "@/components/app-settings-provider";
-import { FILAMENT_TYPES, type FilamentType, type FilamentProfile, isModified } from "@/lib/filaments";
+import {
+  FILAMENT_TYPES,
+  FIELD_LIMITS,
+  MAX_CUSTOM_FILAMENTS,
+  CUSTOM_FILAMENT_NAME_MAX,
+  filamentNeedsEnclosure,
+  isBuiltInFilament,
+  isModified,
+  profileToValues,
+  validateCustomFilamentName,
+  validateFilamentValue,
+  type CustomFilament,
+  type FilamentType,
+  type FilamentProfile,
+  type FilamentValues,
+} from "@/lib/filaments";
 import { getPrinterById } from "@/lib/printers";
 import { getProfile } from "@/lib/settings";
 import { getFilamentCapabilityWarnings, getTempOverrideWarning } from "@/lib/compatibility";
@@ -118,7 +153,12 @@ function FilamentPage() {
     updateProfile,
     resetProfile,
     resetAllProfilesForPrinter,
+    addCustomFilament,
+    deleteCustomFilament,
   } = useAppSettingsContext();
+  const [addOpen, setAddOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const isCustom = !isBuiltInFilament(settings.selectedFilamentType);
   const track = useTrackEvent();
 
   const printer = getPrinterById(settings.selectedPrinterId, printers);
@@ -128,6 +168,7 @@ function FilamentPage() {
     settings.selectedPrinterId,
     filament,
     profile,
+    settings.customFilaments,
   );
   const nozzleWarning = getTempOverrideWarning(
     settings.selectedPrinterId,
@@ -195,7 +236,7 @@ function FilamentPage() {
               Starting points for {printer.name}. Fine-tune for your brand.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <PrinterSelector
               value={settings.selectedPrinterId}
               onChange={setSelectedPrinterId}
@@ -214,8 +255,27 @@ function FilamentPage() {
                     {type}
                   </SelectItem>
                 ))}
+                {settings.customFilaments.map((f) => (
+                  <SelectItem key={`custom-${f.name}`} value={f.name}>
+                    {f.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setAddOpen(true)}
+              disabled={settings.customFilaments.length >= MAX_CUSTOM_FILAMENTS}
+              title={
+                settings.customFilaments.length >= MAX_CUSTOM_FILAMENTS
+                  ? `You can have up to ${MAX_CUSTOM_FILAMENTS} custom filaments`
+                  : undefined
+              }
+            >
+              <Plus className="mr-1 h-4 w-4" />
+              Add custom filament
+            </Button>
           </div>
         </div>
 
@@ -264,7 +324,9 @@ function FilamentPage() {
                 {filament} on {printer.shortName}
               </CardTitle>
               <CardDescription>
-                Default values from manufacturer docs and community consensus.
+                {isCustom
+                  ? "Your custom filament. Defaults are the values you entered when you created it."
+                  : "Default values from manufacturer docs and community consensus."}
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
@@ -282,6 +344,15 @@ function FilamentPage() {
                   <DropdownMenuItem onClick={handleResetAll}>
                     Reset all filaments for {printer.shortName}
                   </DropdownMenuItem>
+                  {isCustom && (
+                    <DropdownMenuItem
+                      className="text-destructive focus:text-destructive"
+                      onClick={() => setConfirmDelete(true)}
+                    >
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      Delete custom filament "{filament}"
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -388,6 +459,222 @@ function FilamentPage() {
           </CardContent>
         </Card>
       </div>
+
+      <AddCustomFilamentDialog
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        existingNames={[...FILAMENT_TYPES, ...settings.customFilaments.map((f) => f.name)]}
+        chamberApplicable={profile.chamberTempC.applicable}
+        getStartValues={(type) => {
+          const p = getProfile(settings, settings.selectedPrinterId, type);
+          return {
+            values: profileToValues(p),
+            needsEnclosure: filamentNeedsEnclosure(type, settings.customFilaments),
+          };
+        }}
+        onCreate={(f) => {
+          addCustomFilament(f);
+          track({ eventName: "custom_filament_created", printerId: settings.selectedPrinterId, filamentType: f.name });
+        }}
+      />
+
+      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete "{filament}"?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This removes the filament and its settings from every printer. This can't be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                deleteCustomFilament(filament);
+                track({ eventName: "custom_filament_deleted", filamentType: filament });
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppShell>
+  );
+}
+
+const FORM_FIELDS: { key: keyof FilamentValues; label: string; unit: string }[] = [
+  { key: "nozzleTempC", label: "Nozzle temperature", unit: "°C" },
+  { key: "bedTempC", label: "Bed temperature", unit: "°C" },
+  { key: "printSpeedMmS", label: "Print speed", unit: "mm/s" },
+  { key: "fanSpeedPercent", label: "Fan speed", unit: "%" },
+  { key: "retractionDistanceMm", label: "Retraction distance", unit: "mm" },
+  { key: "retractionSpeedMmS", label: "Retraction speed", unit: "mm/s" },
+  { key: "chamberTempC", label: "Chamber temperature", unit: "°C" },
+];
+
+interface AddCustomFilamentDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  existingNames: string[];
+  chamberApplicable: boolean;
+  getStartValues: (type: FilamentType) => { values: FilamentValues; needsEnclosure: boolean };
+  onCreate: (filament: CustomFilament) => void;
+}
+
+function AddCustomFilamentDialog({
+  open,
+  onOpenChange,
+  existingNames,
+  chamberApplicable,
+  getStartValues,
+  onCreate,
+}: AddCustomFilamentDialogProps) {
+  const initial = () => getStartValues("PLA");
+  const [name, setName] = useState("");
+  const [startFrom, setStartFrom] = useState<string>("PLA");
+  const [needsEnclosure, setNeedsEnclosure] = useState(false);
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState(false);
+
+  const applyStart = (type: FilamentType) => {
+    const start = getStartValues(type);
+    setStartFrom(type);
+    setNeedsEnclosure(start.needsEnclosure);
+    setValues(
+      Object.fromEntries(
+        FORM_FIELDS.map((f) => [f.key, String(start.values[f.key] ?? 0)]),
+      ),
+    );
+  };
+
+  const handleOpenChange = (next: boolean) => {
+    if (next) {
+      setName("");
+      setSubmitted(false);
+      const start = initial();
+      setStartFrom("PLA");
+      setNeedsEnclosure(start.needsEnclosure);
+      setValues(Object.fromEntries(FORM_FIELDS.map((f) => [f.key, String(start.values[f.key] ?? 0)])));
+    }
+    onOpenChange(next);
+  };
+
+  // Reset the form whenever the dialog is opened from outside.
+  const [lastOpen, setLastOpen] = useState(false);
+  if (open !== lastOpen) {
+    setLastOpen(open);
+    if (open) handleOpenChange(true);
+  }
+
+  const visibleFields = FORM_FIELDS.filter((f) => f.key !== "chamberTempC" || chamberApplicable);
+  const nameError = validateCustomFilamentName(name, existingNames);
+  const fieldErrors = Object.fromEntries(
+    visibleFields.map((f) => [f.key, validateFilamentValue(f.key, parseFloat(values[f.key] ?? ""))]),
+  ) as Record<string, string | null>;
+  const hasErrors = Boolean(nameError) || Object.values(fieldErrors).some(Boolean);
+
+  const submit = () => {
+    setSubmitted(true);
+    if (hasErrors) return;
+    const parsed: FilamentValues = {
+      nozzleTempC: parseFloat(values["nozzleTempC"]!),
+      bedTempC: parseFloat(values["bedTempC"]!),
+      printSpeedMmS: parseFloat(values["printSpeedMmS"]!),
+      fanSpeedPercent: parseFloat(values["fanSpeedPercent"]!),
+      retractionDistanceMm: parseFloat(values["retractionDistanceMm"]!),
+      retractionSpeedMmS: parseFloat(values["retractionSpeedMmS"]!),
+      ...(chamberApplicable ? { chamberTempC: parseFloat(values["chamberTempC"]!) } : {}),
+    };
+    onCreate({ name: name.trim(), needsEnclosure, values: parsed });
+    onOpenChange(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Add custom filament</DialogTitle>
+          <DialogDescription>
+            It will appear on every printer. The values you enter become its defaults.
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="cf-name">Name</Label>
+            <Input
+              id="cf-name"
+              value={name}
+              maxLength={CUSTOM_FILAMENT_NAME_MAX + 10}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. PC Blend"
+              autoFocus
+            />
+            {submitted && nameError && <p className="text-xs text-destructive">{nameError}</p>}
+          </div>
+          <div className="space-y-1.5">
+            <Label>Start from</Label>
+            <Select value={startFrom} onValueChange={applyStart}>
+              <SelectTrigger aria-label="Start from filament">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {existingNames.map((n) => (
+                  <SelectItem key={n} value={n}>
+                    {n}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <label className="flex items-start gap-2 text-sm">
+            <Checkbox
+              checked={needsEnclosure}
+              onCheckedChange={(v) => setNeedsEnclosure(v === true)}
+              className="mt-0.5"
+            />
+            <span>
+              <span className="font-medium text-foreground">Needs an enclosure</span>
+              <span className="block text-xs text-muted-foreground">
+                For materials that warp or crack on open-frame printers.
+              </span>
+            </span>
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {visibleFields.map((f) => (
+              <div key={f.key} className="space-y-1.5">
+                <Label htmlFor={`cf-${f.key}`}>
+                  {f.label} <span className="text-muted-foreground">({f.unit})</span>
+                </Label>
+                <Input
+                  id={`cf-${f.key}`}
+                  type="number"
+                  step="any"
+                  min={FIELD_LIMITS[f.key].min}
+                  max={FIELD_LIMITS[f.key].max}
+                  value={values[f.key] ?? ""}
+                  onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
+                />
+                {submitted && fieldErrors[f.key] && (
+                  <p className="text-xs text-destructive">{fieldErrors[f.key]}</p>
+                )}
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit">Create filament</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
