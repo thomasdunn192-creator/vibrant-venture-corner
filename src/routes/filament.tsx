@@ -60,7 +60,7 @@ import {
   type FilamentValues,
 } from "@/lib/filaments";
 import { getPrinterById } from "@/lib/printers";
-import { getProfile } from "@/lib/settings";
+import { getCustomFilaments, getProfile } from "@/lib/settings";
 import { getFilamentCapabilityWarnings, getTempOverrideWarning } from "@/lib/compatibility";
 import { useTrackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -158,6 +158,7 @@ function FilamentPage() {
   } = useAppSettingsContext();
   const [addOpen, setAddOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const machineFilaments = getCustomFilaments(settings, settings.selectedPrinterId);
   const isCustom = !isBuiltInFilament(settings.selectedFilamentType);
   const track = useTrackEvent();
 
@@ -168,7 +169,7 @@ function FilamentPage() {
     settings.selectedPrinterId,
     filament,
     profile,
-    settings.customFilaments,
+    machineFilaments,
   );
   const nozzleWarning = getTempOverrideWarning(
     settings.selectedPrinterId,
@@ -255,7 +256,7 @@ function FilamentPage() {
                     {type}
                   </SelectItem>
                 ))}
-                {settings.customFilaments.map((f) => (
+                {machineFilaments.map((f) => (
                   <SelectItem key={`custom-${f.name}`} value={f.name}>
                     {f.name}
                   </SelectItem>
@@ -266,10 +267,10 @@ function FilamentPage() {
               variant="outline"
               size="sm"
               onClick={() => setAddOpen(true)}
-              disabled={settings.customFilaments.length >= MAX_CUSTOM_FILAMENTS}
+              disabled={machineFilaments.length >= MAX_CUSTOM_FILAMENTS}
               title={
-                settings.customFilaments.length >= MAX_CUSTOM_FILAMENTS
-                  ? `You can have up to ${MAX_CUSTOM_FILAMENTS} custom filaments`
+                machineFilaments.length >= MAX_CUSTOM_FILAMENTS
+                  ? `You can have up to ${MAX_CUSTOM_FILAMENTS} custom filaments per machine`
                   : undefined
               }
             >
@@ -463,17 +464,17 @@ function FilamentPage() {
       <AddCustomFilamentDialog
         open={addOpen}
         onOpenChange={setAddOpen}
-        existingNames={[...FILAMENT_TYPES, ...settings.customFilaments.map((f) => f.name)]}
+        existingNames={[...FILAMENT_TYPES, ...machineFilaments.map((f) => f.name)]}
         chamberApplicable={profile.chamberTempC.applicable}
         getStartValues={(type) => {
           const p = getProfile(settings, settings.selectedPrinterId, type);
           return {
             values: profileToValues(p),
-            needsEnclosure: filamentNeedsEnclosure(type, settings.customFilaments),
+            needsEnclosure: filamentNeedsEnclosure(type, machineFilaments),
           };
         }}
         onCreate={(f) => {
-          addCustomFilament(f);
+          addCustomFilament(settings.selectedPrinterId, f);
           track({ eventName: "custom_filament_created", printerId: settings.selectedPrinterId, filamentType: f.name });
         }}
       />
@@ -483,14 +484,14 @@ function FilamentPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete "{filament}"?</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the filament and its settings from every printer. This can't be undone.
+              This removes the filament and its settings from this machine. This can't be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
-                deleteCustomFilament(filament);
+                deleteCustomFilament(settings.selectedPrinterId, filament);
                 track({ eventName: "custom_filament_deleted", filamentType: filament });
               }}
             >
@@ -596,7 +597,7 @@ function AddCustomFilamentDialog({
         <DialogHeader>
           <DialogTitle>Add custom filament</DialogTitle>
           <DialogDescription>
-            It will appear on every printer. The values you enter become its defaults.
+            It belongs to this machine only. The values you enter become its defaults.
           </DialogDescription>
         </DialogHeader>
         <form
