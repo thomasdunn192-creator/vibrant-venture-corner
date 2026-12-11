@@ -136,9 +136,15 @@ export function loadSettings(): AppSettings {
   }
 }
 
-export function saveSettings(settings: AppSettings): void {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+/** Returns false when the browser refused the write (storage blocked or full). */
+export function saveSettings(settings: AppSettings): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Safe profile lookup: never returns undefined, even for a brand-new printer. */
@@ -160,6 +166,8 @@ export function getSetupProgress(settings: AppSettings, printerId: PrinterId): b
 export function useAppSettings() {
   const [settings, setSettingsState] = useState<AppSettings>(createDefaultSettings);
   const [hydrated, setHydrated] = useState(false);
+  /** True when the most recent write to this device's storage failed. */
+  const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
     setSettingsState(loadSettings());
@@ -167,7 +175,7 @@ export function useAppSettings() {
   }, []);
 
   useEffect(() => {
-    if (hydrated) saveSettings(settings);
+    if (hydrated) setSaveError(!saveSettings(settings));
   }, [settings, hydrated]);
 
   const printers = useMemo(
@@ -339,6 +347,7 @@ export function useAppSettings() {
   return {
     settings,
     hydrated,
+    saveError,
     printers,
     setSettings,
     setSelectedPrinterId,

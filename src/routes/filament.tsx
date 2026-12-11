@@ -1,6 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { RotateCcw, MoreHorizontal, AlertTriangle, ShieldAlert, Plus, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  RotateCcw,
+  MoreHorizontal,
+  AlertTriangle,
+  ShieldAlert,
+  Plus,
+  Trash2,
+  Check,
+  CircleAlert,
+} from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -155,9 +164,12 @@ function FilamentPage() {
     resetAllProfilesForPrinter,
     addCustomFilament,
     deleteCustomFilament,
+    saveError,
   } = useAppSettingsContext();
   const [addOpen, setAddOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  /** True once the user has edited something for the current printer + filament. */
+  const [edited, setEdited] = useState(false);
   const isCustom = !isBuiltInFilament(settings.selectedFilamentType);
   const track = useTrackEvent();
 
@@ -182,6 +194,7 @@ function FilamentPage() {
   );
 
   const patch = (partial: Partial<FilamentProfile>) => {
+    setEdited(true);
     updateProfile(settings.selectedPrinterId, filament, partial);
   };
 
@@ -197,6 +210,7 @@ function FilamentPage() {
   };
 
   const handleResetProfile = () => {
+    setEdited(true);
     resetProfile(settings.selectedPrinterId, filament);
     track({
       eventName: "filament_reset",
@@ -206,6 +220,7 @@ function FilamentPage() {
   };
 
   const handleResetAll = () => {
+    setEdited(true);
     resetAllProfilesForPrinter(settings.selectedPrinterId);
     track({
       eventName: "filament_reset_all",
@@ -221,6 +236,11 @@ function FilamentPage() {
       filamentType: value,
     });
   };
+
+  // The saved note only speaks for the machine + filament it was shown on.
+  useEffect(() => {
+    setEdited(false);
+  }, [settings.selectedPrinterId, filament]);
 
 
 
@@ -358,6 +378,25 @@ function FilamentPage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
+            {edited && (
+              <p
+                aria-live="polite"
+                className={cn(
+                  "flex items-center gap-1.5 text-xs",
+                  saveError ? "text-destructive" : "text-muted-foreground",
+                )}
+              >
+                {saveError ? (
+                  <CircleAlert className="h-3.5 w-3.5 shrink-0" />
+                ) : (
+                  <Check className="h-3.5 w-3.5 shrink-0" />
+                )}
+                {saveError
+                  ? "Couldn't save changes on this device"
+                  : "Changes saved on this device"}
+              </p>
+            )}
+
             {isModified(profile) && (
               <div className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-primary">
                 You have modified the default values for this filament. Use the reset button to
