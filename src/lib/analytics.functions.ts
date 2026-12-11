@@ -53,6 +53,8 @@ export interface RecentEvent {
   filamentType: string | null;
   createdAt: string;
   signedIn: boolean;
+  /** Account label (OAuth name, else email) for signed-in users. */
+  userName: string | null;
 }
 
 export interface TokenTotals {
@@ -122,6 +124,14 @@ export const getUsageMetrics = createServerFn({ method: "POST" })
       if (recentError) throw new Error("Could not load recent activity.");
       recentEvents = recentRows ?? [];
     }
+
+    // Signed-in accounts are labelled with their auth-store name (never stored
+    // in usage_events), so the recent activity table can show who did what.
+    const recentUserIds = Array.from(
+      new Set(recentEvents.map((row) => row.user_id).filter((id): id is string => Boolean(id))),
+    );
+    const { getDisplayNames } = await import("./analytics.server");
+    const recentNames = await getDisplayNames(recentUserIds);
     const visitors = new Set<string>();
     const users = new Set<string>();
     const perDay = new Map<string, number>();
@@ -221,6 +231,7 @@ export const getUsageMetrics = createServerFn({ method: "POST" })
         filamentType: row.filament_type,
         createdAt: row.created_at,
         signedIn: Boolean(row.user_id),
+        userName: row.user_id ? (recentNames[row.user_id] ?? null) : null,
       })),
     };
   });

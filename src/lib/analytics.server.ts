@@ -1,6 +1,7 @@
 import { getRequest } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { pickDisplayName } from "./user-name";
 
 /**
  * Resolves the signed-in user for the current request, or null when anonymous.
@@ -38,4 +39,39 @@ export async function getVerifiedUserId(): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+const AUTH_PAGE_SIZE = 1000;
+const AUTH_MAX_PAGES = 10;
+
+/**
+ * Resolves display names for the given account ids from the auth store, using
+ * the service-role client (admins only ever see the result, via getUsageMetrics).
+ * Names are never written to usage_events — this is a read-time lookup.
+ */
+export async function getDisplayNames(userIds: string[]): Promise<Record<string, string>> {
+  const wanted = new Set(userIds.filter(Boolean));
+  if (wanted.size === 0) return {};
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const names: Record<string, string> = {};
+
+  for (let page = 1; page <= AUTH_MAX_PAGES; page += 1) {
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({
+      page,
+      perPage: AUTH_PAGE_SIZE,
+    });
+    if (error || !data?.users) break;
+
+    for (const user of data.users) {
+      if (!wanted.has(user.id)) continue;
+      const name = pickDisplayName({ email: user.email, metadata: user.user_metadata });
+      if (name) names[user.id] = name;
+    }
+
+    if (data.users.length < AUTH_PAGE_SIZE) break;
+    if (Object.keys(names).length === wanted.size) break;
+  }
+
+  return names;
 }

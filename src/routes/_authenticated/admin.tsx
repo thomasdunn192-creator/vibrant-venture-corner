@@ -338,7 +338,9 @@ function AdminPage() {
                         <td className="py-2 pr-4 text-muted-foreground">{row.printerId ?? "—"}</td>
                         <td className="py-2 pr-4 text-muted-foreground">{row.filamentType ?? "—"}</td>
                         <td className="py-2 text-muted-foreground">
-                          {row.signedIn ? "signed in" : "anonymous"}
+                          <span className="block max-w-56 truncate">
+                            {row.userName ?? (row.signedIn ? "signed in" : "anonymous")}
+                          </span>
                         </td>
                       </tr>
                     ))}
