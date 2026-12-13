@@ -7,4 +7,4 @@
 - [x] Schedule daily cleanup of IP hashes after 30 days and usage events after 365 days.
 - [x] Apply non-breaking dependency security fixes without major upgrades; only Zod 4 and esbuild major-line advisories remain by request.
 - [x] Keep the save-status live region mounted and add the test script.
-- [ ] Run the full tests and type check, verify the main flows, and commit (checks passed; commit pending).
+- [x] Run the full tests and type check, verify the main flows, and commit.
