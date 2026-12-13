@@ -1,4 +1,4 @@
-import { getPrinterById, type PrinterId } from "./printers";
+import { getPrinterById, type Printer, type PrinterId } from "./printers";
 import { filamentNeedsEnclosure, type CustomFilament, type FilamentProfile, type FilamentType } from "./filaments";
 
 export interface CapabilityWarning {
@@ -16,8 +16,9 @@ export function getFilamentCapabilityWarnings(
   filamentType: FilamentType,
   profile: FilamentProfile,
   customFilaments: CustomFilament[] = [],
+  printers?: Printer[],
 ): CapabilityWarning[] {
-  const printer = getPrinterById(printerId);
+  const printer = getPrinterById(printerId, printers);
   const warnings: CapabilityWarning[] = [];
 
   if (profile.nozzleTempC.default > printer.maxNozzleTemp) {
@@ -53,8 +54,9 @@ export function getTempOverrideWarning(
   printerId: PrinterId,
   field: "nozzle" | "bed",
   value: number,
+  printers?: Printer[],
 ): string | null {
-  const printer = getPrinterById(printerId);
+  const printer = getPrinterById(printerId, printers);
   const max = field === "nozzle" ? printer.maxNozzleTemp : printer.maxBedTemp;
   if (!Number.isFinite(value) || value <= max) return null;
   return `${value}°C exceeds the ${printer.shortName}'s rated ${max}°C ${field} maximum.`;

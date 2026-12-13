@@ -1,6 +1,7 @@
 // @ts-ignore -- bun provides this module at test time
 import { expect, test } from "bun:test";
-import { getStockPrinter, isStockPrinter, resolvePrinters } from "./printers";
+import { getStockPrinter, isStockPrinter, resolvePrinters, type Printer } from "./printers";
+import { getFilamentCapabilityWarnings, getTempOverrideWarning } from "./compatibility";
 import { FILAMENT_TYPES, getDefaultProfile } from "./filaments";
 import { createDefaultSettings } from "./settings";
 
@@ -38,4 +39,29 @@ test("VisionMiner has independent filament defaults and setup progress", () => {
   }
   expect(getDefaultProfile("visionminer-22-idex", "PLA").chamberTempC.default).toBe(0);
   expect(getDefaultProfile("visionminer-22-idex", "ABS").chamberTempC.default).toBe(50);
+});
+
+test("filament warnings use edited printer temperature and enclosure limits", () => {
+  const editedPrinter: Printer = {
+    ...getStockPrinter("creality-ender-3")!,
+    maxNozzleTemp: 220,
+    hasEnclosure: true,
+  };
+  const printers = resolvePrinters().map((printer) =>
+    printer.id === editedPrinter.id ? editedPrinter : printer,
+  );
+  const profile = getDefaultProfile("creality-ender-3", "ABS");
+
+  const warnings = getFilamentCapabilityWarnings(
+    editedPrinter.id,
+    "ABS",
+    profile,
+    [],
+    printers,
+  );
+  expect(warnings).toHaveLength(1);
+  expect(warnings[0]?.message).toContain("rated 220°C maximum");
+  expect(getTempOverrideWarning(editedPrinter.id, "nozzle", 230, printers)).toContain(
+    "rated 220°C nozzle maximum",
+  );
 });

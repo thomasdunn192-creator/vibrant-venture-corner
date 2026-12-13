@@ -1,6 +1,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { useAppSettings } from "@/lib/settings";
 import { usePrinterProfileSync } from "@/lib/printer-sync";
+import { useFilamentProfileSync } from "@/lib/filament-sync";
 import type { AppSettings } from "@/lib/settings";
 
 type AppSettingsValue = ReturnType<typeof useAppSettings> & {
@@ -18,6 +19,12 @@ export function AppSettingsProvider({ children }: { children: ReactNode }) {
     printerOverrides: value.settings.printerOverrides,
     customPrinters: value.settings.customPrinters,
     applyRemotePrinterState: value.applyRemotePrinterState,
+  });
+  useFilamentProfileSync({
+    hydrated: value.hydrated,
+    profiles: value.settings.profiles,
+    customFilaments: value.settings.customFilaments,
+    applyRemoteFilamentState: value.applyRemoteFilamentState,
   });
 
   return (

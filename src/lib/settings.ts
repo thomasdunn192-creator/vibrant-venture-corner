@@ -203,6 +203,39 @@ export function getSetupProgress(settings: AppSettings, printerId: PrinterId): b
   return settings.setupProgress[printerId] ?? Array(stepCountFor(printerId)).fill(false);
 }
 
+export type FilamentSyncMode = "spool" | "all";
+
+/** Copies current values only; every target keeps its own machine-specific defaults. */
+export function syncFilamentProfile(
+  source: FilamentProfile,
+  target: FilamentProfile,
+  mode: FilamentSyncMode,
+): FilamentProfile {
+  const synced: FilamentProfile = {
+    ...target,
+    nozzleTempC: { ...target.nozzleTempC, current: source.nozzleTempC.current },
+    bedTempC: { ...target.bedTempC, current: source.bedTempC.current },
+    fanSpeedPercent: { ...target.fanSpeedPercent, current: source.fanSpeedPercent.current },
+    manufacturer: source.manufacturer ?? "",
+    notes: source.notes,
+  };
+  if (mode === "all") {
+    synced.printSpeedMmS = { ...target.printSpeedMmS, current: source.printSpeedMmS.current };
+    synced.retractionDistanceMm = {
+      ...target.retractionDistanceMm,
+      current: source.retractionDistanceMm.current,
+    };
+    synced.retractionSpeedMmS = {
+      ...target.retractionSpeedMmS,
+      current: source.retractionSpeedMmS.current,
+    };
+  }
+  if (source.chamberTempC.applicable && target.chamberTempC.applicable) {
+    synced.chamberTempC = { ...target.chamberTempC, current: source.chamberTempC.current };
+  }
+  return synced;
+}
+
 export function useAppSettings() {
   const [settings, setSettingsState] = useState<AppSettings>(createDefaultSettings);
   const [hydrated, setHydrated] = useState(false);
@@ -373,6 +406,51 @@ export function useAppSettings() {
     });
   }, []);
 
+  const syncProfileToAllPrinters = useCallback(
+    (sourcePrinterId: PrinterId, filamentType: FilamentType, mode: FilamentSyncMode) => {
+      setSettingsState((prev) => {
+        const source = getProfile(prev, sourcePrinterId, filamentType);
+        const profiles: AppSettings["profiles"] = { ...prev.profiles };
+        for (const printer of [...STOCK_PRINTERS, ...prev.customPrinters]) {
+          if (printer.id === sourcePrinterId) continue;
+          const base = Object.hasOwn(profiles, printer.id)
+            ? profiles[printer.id]!
+            : getAllDefaultProfiles(printer.id, prev.customFilaments);
+          const target = Object.hasOwn(base, filamentType)
+            ? base[filamentType]!
+            : getDefaultProfile(printer.id, filamentType, prev.customFilaments);
+          profiles[printer.id] = {
+            ...base,
+            [filamentType]: syncFilamentProfile(source, target, mode),
+          };
+        }
+        return ensurePrinterData({ ...prev, profiles });
+      });
+    },
+    [],
+  );
+
+  /** Merges account filament state over device defaults after sign-in. */
+  const applyRemoteFilamentState = useCallback(
+    (
+      remoteProfiles: AppSettings["profiles"],
+      remoteCustomFilaments: CustomFilament[],
+    ) => {
+      setSettingsState((prev) => {
+        const customFilaments = normalizeCustomFilaments([
+          ...remoteCustomFilaments,
+          ...prev.customFilaments,
+        ]);
+        const profiles = { ...prev.profiles };
+        for (const [printerId, remoteTable] of Object.entries(remoteProfiles)) {
+          profiles[printerId] = { ...(profiles[printerId] ?? {}), ...remoteTable };
+        }
+        return ensurePrinterData({ ...prev, profiles, customFilaments });
+      });
+    },
+    [],
+  );
+
   /** Applies printer edits pulled down from the user's account. */
   const applyRemotePrinterState = useCallback(
     (overrides: Record<PrinterId, PrinterOverride>, customPrinters: Printer[]) => {
@@ -407,6 +485,8 @@ export function useAppSettings() {
     addCustomPrinter,
     deleteCustomPrinter,
     applyRemotePrinterState,
+    applyRemoteFilamentState,
+    syncProfileToAllPrinters,
     addCustomFilament,
     deleteCustomFilament,
   };

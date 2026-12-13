@@ -42,20 +42,21 @@ function PrivacyPage() {
           <CardContent className="pt-6 text-sm leading-6 text-muted-foreground">
             <h2 className={headingClass}>Stored only in your browser</h2>
             <ul className={listClass}>
-              <li>Filament settings, manufacturers, and notes.</li>
               <li>Setup checklist progress.</li>
               <li>Your selected printer and filament.</li>
               <li>Your current chat session, which clears when you close the tab.</li>
             </ul>
             <p className="mt-3">
               These browser settings remain on this device until you clear the site's browser data.
-              They are not synced to your account.
+              They are not synced to your account. Filament settings are also kept locally for
+              guests and for signed-in users between account updates.
             </p>
 
             <h2 className={headingClass}>Stored in your account</h2>
             <p>If you sign in, PrintOps stores these items in your account:</p>
             <ul className={listClass}>
               <li>Custom printers and edits to printer profiles.</li>
+              <li>Filament settings, custom filaments, manufacturers, and notes.</li>
               <li>Your troubleshooting history.</li>
               <li>Photos saved with troubleshooting history entries.</li>
             </ul>

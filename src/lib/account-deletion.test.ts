@@ -26,13 +26,14 @@ function steps(calls: string[], failure?: string): AccountDeletionSteps {
   return {
     restrictSignIn: run("restrictSignIn"), removePhotos: run("removePhotos"),
     removeHistory: run("removeHistory"), removePrinters: run("removePrinters"),
+    removeFilaments: run("removeFilaments"),
     removeActivity: run("removeActivity"), removeRoles: run("removeRoles"), removeAccount: run("removeAccount"),
   };
 }
-test("deletion removes photos, history, printers, linked activity and roles before the identity", async () => {
+test("deletion removes photos, history, printers, filament settings, linked activity and roles before the identity", async () => {
   const calls: string[] = [];
   await deleteAccountData(steps(calls));
-  expect(calls).toEqual(["restrictSignIn", "removePhotos", "removeHistory", "removePrinters", "removeActivity", "removeRoles", "removeAccount"]);
+  expect(calls).toEqual(["restrictSignIn", "removePhotos", "removeHistory", "removePrinters", "removeFilaments", "removeActivity", "removeRoles", "removeAccount"]);
 });
 test("photo cleanup failure preserves account records for a retry", async () => {
   const calls: string[] = [];

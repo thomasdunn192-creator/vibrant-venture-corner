@@ -140,6 +140,34 @@ export type Database = {
         }
         Relationships: []
       }
+      user_filament_settings: {
+        Row: {
+          created_at: string
+          custom_filaments: NonNullable<Json>
+          id: string
+          profiles: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          custom_filaments?: NonNullable<Json>
+          id?: string
+          profiles?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          custom_filaments?: NonNullable<Json>
+          id?: string
+          profiles?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

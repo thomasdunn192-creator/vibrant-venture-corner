@@ -11,7 +11,9 @@ import {
   CircleAlert,
   ChevronDown,
   X,
+  RefreshCw,
 } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -59,6 +61,7 @@ import {
   FIELD_LIMITS,
   MAX_CUSTOM_FILAMENTS,
   CUSTOM_FILAMENT_NAME_MAX,
+  analyticsFilamentLabel,
   filamentNeedsEnclosure,
   isBuiltInFilament,
   isModified,
@@ -71,7 +74,7 @@ import {
   type FilamentValues,
 } from "@/lib/filaments";
 import { getPrinterById } from "@/lib/printers";
-import { getProfile } from "@/lib/settings";
+import { getProfile, type FilamentSyncMode } from "@/lib/settings";
 import { getFilamentCapabilityWarnings, getTempOverrideWarning } from "@/lib/compatibility";
 import { useTrackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -169,9 +172,13 @@ function FilamentPage() {
     resetAllProfilesForPrinter,
     addCustomFilament,
     deleteCustomFilament,
+    syncProfileToAllPrinters,
     saveError,
   } = useAppSettingsContext();
   const [addOpen, setAddOpen] = useState(false);
+  const [syncOpen, setSyncOpen] = useState(false);
+  const [syncMode, setSyncMode] = useState<FilamentSyncMode>("spool");
+  const [syncStatus, setSyncStatus] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   /** True once the user has edited something for the current printer + filament. */
   const [edited, setEdited] = useState(false);
@@ -212,16 +219,19 @@ function FilamentPage() {
     filament,
     profile,
     settings.customFilaments,
+    printers,
   );
   const nozzleWarning = getTempOverrideWarning(
     settings.selectedPrinterId,
     "nozzle",
     profile.nozzleTempC.current,
+    printers,
   );
   const bedWarning = getTempOverrideWarning(
     settings.selectedPrinterId,
     "bed",
     profile.bedTempC.current,
+    printers,
   );
 
   const patch = (partial: Partial<FilamentProfile>) => {
@@ -271,7 +281,29 @@ function FilamentPage() {
   // The saved note only speaks for the machine + filament it was shown on.
   useEffect(() => {
     setEdited(false);
+    setSyncStatus(null);
   }, [settings.selectedPrinterId, filament]);
+
+  const openSyncDialog = () => {
+    setSyncMode("spool");
+    setSyncOpen(true);
+  };
+
+  const handleSync = () => {
+    const targetCount = Math.max(0, printers.length - 1);
+    syncProfileToAllPrinters(settings.selectedPrinterId, filament, syncMode);
+    setEdited(true);
+    setSyncOpen(false);
+    setSyncStatus(
+      `Synced ${syncMode === "spool" ? "spool settings" : "all settings"} to ${targetCount} other ${targetCount === 1 ? "printer" : "printers"}.`,
+    );
+    track({
+      eventName: "filament_synced_all",
+      printerId: settings.selectedPrinterId,
+      filamentType: analyticsFilamentLabel(filament) ?? "Custom",
+      detail: { mode: syncMode, targetCount },
+    });
+  };
 
 
 
@@ -398,7 +430,16 @@ function FilamentPage() {
                   : "Default values from manufacturer docs and community consensus."}
               </CardDescription>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={openSyncDialog}
+                disabled={printers.length <= 1}
+              >
+                <RefreshCw className="mr-1.5 h-4 w-4" />
+                Sync to all printers
+              </Button>
               <Button variant="outline" size="sm" onClick={handleResetProfile}>
                 <RotateCcw className="mr-1.5 h-4 w-4" />
                 Reset this filament
@@ -576,6 +617,14 @@ function FilamentPage() {
                 restore them.
               </div>
             )}
+            <p aria-live="polite" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              {syncStatus && (
+                <>
+                  <Check className="h-3.5 w-3.5 shrink-0" />
+                  {syncStatus}
+                </>
+              )}
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -597,6 +646,48 @@ function FilamentPage() {
           track({ eventName: "custom_filament_created", printerId: settings.selectedPrinterId, filamentType: f.name });
         }}
       />
+
+      <Dialog open={syncOpen} onOpenChange={setSyncOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Sync {filament} to all printers?</DialogTitle>
+            <DialogDescription>
+              Copy settings from {printer.shortName} to {Math.max(0, printers.length - 1)} other {printers.length - 1 === 1 ? "printer" : "printers"}. Each printer keeps its own default values.
+            </DialogDescription>
+          </DialogHeader>
+          <RadioGroup
+            value={syncMode}
+            onValueChange={(value) => setSyncMode(value as FilamentSyncMode)}
+            className="gap-3"
+            aria-label="Settings to sync"
+          >
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3">
+              <RadioGroupItem value="spool" id="sync-spool" className="mt-0.5" />
+              <span>
+                <span className="block text-sm font-medium text-foreground">Spool settings only</span>
+                <span className="block text-xs text-muted-foreground">
+                  Temperatures, fan speed, manufacturer and notes. Print speed and retraction stay per printer.
+                </span>
+              </span>
+            </label>
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3">
+              <RadioGroupItem value="all" id="sync-all" className="mt-0.5" />
+              <span>
+                <span className="block text-sm font-medium text-foreground">All settings</span>
+                <span className="block text-xs text-muted-foreground">
+                  Also copy print speed and retraction settings to every other printer.
+                </span>
+              </span>
+            </label>
+          </RadioGroup>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => setSyncOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="button" onClick={handleSync}>Sync settings</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>

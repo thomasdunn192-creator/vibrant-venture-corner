@@ -1,5 +1,11 @@
 # Requested fixes
 
+- [x] Add confirmed one-click filament syncing with spool-only and all-settings modes, plus rule tests.
+- [x] Respect edited and custom printer limits in filament compatibility warnings.
+- [x] Add debounced account sync for filament profiles and custom filaments, including account deletion cleanup.
+- [x] Refresh signed URLs for saved chat photo previews after a page refresh.
+- [x] Run tests and browser verification, then commit the changes.
+
 - [x] Add protected admin account listing and confirmed account/data deletion, with safety tests.
 - [x] Verify deletion using disposable accounts and commit the changes.
 

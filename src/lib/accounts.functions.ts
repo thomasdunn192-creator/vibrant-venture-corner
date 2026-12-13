@@ -58,6 +58,7 @@ export const deleteAdminAccount = createServerFn({ method: "POST" })
       },
       removeHistory: async () => { check(await supabaseAdmin.from("troubleshooting_log").delete().eq("user_id", data.userId)); },
       removePrinters: async () => { check(await supabaseAdmin.from("printer_profiles").delete().eq("user_id", data.userId)); },
+      removeFilaments: async () => { check(await supabaseAdmin.from("user_filament_settings").delete().eq("user_id", data.userId)); },
       removeActivity: async () => { check(await supabaseAdmin.from("usage_events").delete().eq("user_id", data.userId)); },
       removeRoles: async () => { check(await supabaseAdmin.from("user_roles").delete().eq("user_id", data.userId)); },
       removeAccount: async () => { check(await supabaseAdmin.auth.admin.deleteUser(data.userId)); },

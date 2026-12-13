@@ -13,6 +13,7 @@ export interface AccountDeletionSteps {
   removePhotos: () => Promise<void>;
   removeHistory: () => Promise<void>;
   removePrinters: () => Promise<void>;
+  removeFilaments: () => Promise<void>;
   removeActivity: () => Promise<void>;
   removeRoles: () => Promise<void>;
   removeAccount: () => Promise<void>;
@@ -23,6 +24,7 @@ export async function deleteAccountData(steps: AccountDeletionSteps) {
   await steps.removePhotos();
   await steps.removeHistory();
   await steps.removePrinters();
+  await steps.removeFilaments();
   await steps.removeActivity();
   await steps.removeRoles();
   await steps.removeAccount();

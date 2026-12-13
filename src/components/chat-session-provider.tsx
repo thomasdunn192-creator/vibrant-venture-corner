@@ -8,6 +8,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const STORAGE_KEY = "printops-chat-session-v1";
 
@@ -61,10 +62,40 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const stored = load();
     setMessages(stored.messages);
     setSavedIndexes(stored.savedIndexes);
     setHydrated(true);
+
+    // Persisted paths outlive their old signed/blob preview URLs. Refresh only
+    // paths belonging to the signed-in user; storage RLS provides the same check.
+    void (async () => {
+      const { data } = await supabase.auth.getUser();
+      const userId = data.user?.id;
+      if (!active || !userId) return;
+      await Promise.all(
+        stored.messages.map(async (message, index) => {
+          const path = message.imagePath;
+          if (!path || !path.startsWith(`${userId}/`)) return;
+          const { data: signed, error } = await supabase.storage
+            .from("chat-photos")
+            .createSignedUrl(path, 60 * 60);
+          if (!active || error || !signed?.signedUrl) return;
+          setMessages((current) =>
+            current.map((item, itemIndex) =>
+              itemIndex === index && item.imagePath === path
+                ? { ...item, imagePreviewUrl: signed.signedUrl }
+                : item,
+            ),
+          );
+        }),
+      );
+    })();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {

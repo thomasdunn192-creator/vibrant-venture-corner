@@ -86,7 +86,7 @@ export function AdminAccounts() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this account permanently?</AlertDialogTitle>
             <AlertDialogDescription className="break-words">
-              {selected?.email || selected?.name}: this removes their account, saved printers, troubleshooting history, uploaded chat photos, roles, and linked usage activity. This cannot be undone. If cleanup fails, the account stays blocked from signing in until deletion is retried.
+              {selected?.email || selected?.name}: this removes their account, saved printers and filament settings, troubleshooting history, uploaded chat photos, roles, and linked usage activity. This cannot be undone. If cleanup fails, the account stays blocked from signing in until deletion is retried.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <p className="text-sm text-muted-foreground">Data saved on their devices and copies already sent to the AI provider cannot be erased here.</p>

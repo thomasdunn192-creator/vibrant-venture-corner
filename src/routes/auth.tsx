@@ -17,13 +17,13 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "Sign in to PrintOps to sync your printer settings and troubleshooting history across devices — or keep browsing as a guest.",
+          "Sign in to PrintOps to sync your printer and filament settings and troubleshooting history across devices — or keep browsing as a guest.",
       },
       { property: "og:title", content: "Sign in — PrintOps" },
       {
         property: "og:description",
         content:
-          "Sign in to PrintOps to sync your printer settings and troubleshooting history across devices — or keep browsing as a guest.",
+          "Sign in to PrintOps to sync your printer and filament settings and troubleshooting history across devices — or keep browsing as a guest.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -109,7 +109,7 @@ function AuthPage() {
           <CardHeader>
             <CardTitle>{mode === "signin" ? "Sign in" : "Create an account"}</CardTitle>
             <CardDescription>
-              Sign in to sync your printers and troubleshooting history across devices.
+              Sign in to sync your printer and filament settings and troubleshooting history across devices.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

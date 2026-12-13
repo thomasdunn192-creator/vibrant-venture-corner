@@ -8,6 +8,13 @@
       "when": 1797132263533,
       "tag": "0000_schedule_usage_event_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797137557387,
+      "tag": "0001_create_user_filament_settings",
+      "breakpoints": true
     }
   ]
 }
