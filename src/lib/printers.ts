@@ -1,6 +1,6 @@
 import printerMakerGearAsset from "@/assets/printer-makergear.png.asset.json";
 import printerBambuAsset from "@/assets/printer-bambu.png.asset.json";
-import printerPrusaCore from "@/assets/printer-prusa-core.png";
+import printerPrusaCoreAsset from "@/assets/printer-prusa-core.png.asset.json";
 import printerPrusaMk4 from "@/assets/printer-prusa-mk4.png";
 import printerEnder3 from "@/assets/printer-ender3.png";
 import printerEnder5 from "@/assets/printer-ender5.png";
@@ -82,7 +82,7 @@ export const STOCK_PRINTERS: Printer[] = [
     id: "prusa-core-one",
     name: "Prusa Core One",
     shortName: "Core One",
-    image: printerPrusaCore,
+    image: printerPrusaCoreAsset.url,
     buildVolume: "250 x 220 x 270 mm",
     nozzleDiameterDefault: 0.4,
     maxNozzleTemp: 290,
