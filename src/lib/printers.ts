@@ -1,4 +1,4 @@
-import printerMakerGear from "@/assets/printer-makergear.png";
+import printerMakerGearAsset from "@/assets/printer-makergear.png.asset.json";
 import printerBambu from "@/assets/printer-bambu.png";
 import printerPrusaCore from "@/assets/printer-prusa-core.png";
 import printerPrusaMk4 from "@/assets/printer-prusa-mk4.png";
@@ -54,7 +54,7 @@ export const STOCK_PRINTERS: Printer[] = [
     id: "makergear-ultra-one",
     name: "MakerGear Ultra One",
     shortName: "Ultra One",
-    image: printerMakerGear,
+    image: printerMakerGearAsset.url,
     buildVolume: "406 x 356 x 330 mm",
     nozzleDiameterDefault: 0.4,
     maxNozzleTemp: 300,
