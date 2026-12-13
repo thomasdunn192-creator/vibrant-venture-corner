@@ -5,6 +5,7 @@ import { useState } from "react";
 import { BarChart3, Download, RefreshCw } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
+import { AdminAccounts } from "@/components/admin-accounts";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RECENT_LIMITS, RECENT_RANGES, recentLimitLabel, type RecentLimit, type RecentRange } from "@/lib/metrics-options";
@@ -23,15 +24,15 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
   head: () => ({
     meta: [
-      { title: "Usage metrics — PrintOps admin" },
+      { title: "Usage metrics & accounts — PrintOps admin" },
       {
         name: "description",
-        content: "Admin dashboard showing PrintOps page views, printer and filament usage, and AI chat activity.",
+        content: "Admin dashboard for PrintOps usage metrics and secure user account management.",
       },
-      { property: "og:title", content: "Usage metrics — PrintOps admin" },
+      { property: "og:title", content: "Usage metrics & accounts — PrintOps admin" },
       {
         property: "og:description",
-        content: "Admin dashboard showing PrintOps page views, printer and filament usage, and AI chat activity.",
+        content: "Admin dashboard for PrintOps usage metrics and secure user account management.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -189,6 +190,8 @@ function AdminPage() {
         )}
 
         {isLoading && <p className="text-sm text-muted-foreground">Loading metrics…</p>}
+
+        {!forbidden && <AdminAccounts />}
 
         {data && (
           <div className="space-y-6">

@@ -12,3 +12,4 @@
 - Keep usage-metrics range options and validation in a browser-safe shared module; recent activity can use its own bounded count and time range without changing dashboard aggregates.
 - Resolve signed-in account labels for admin views at read time from the auth store; never write names or emails into usage_events, so analytics rows stay free of personal data.
 - Store optional filament manufacturer labels in per-printer filament profiles, tolerate older profiles without the field, and exclude labels from analytics to preserve local settings compatibility and privacy.
+- Keep account management in authenticated admin server functions; verify the caller's own role under RLS before loading the privileged client, prevent self-deletion, and remove storage through its API before deleting account rows and auth identity so failures remain retryable.
