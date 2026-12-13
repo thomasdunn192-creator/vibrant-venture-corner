@@ -1,7 +1,7 @@
 # Requested fixes
 
-- [ ] Add protected admin account listing and confirmed account/data deletion, with safety tests.
-- [ ] Verify deletion using disposable accounts and commit the changes.
+- [x] Add protected admin account listing and confirmed account/data deletion, with safety tests.
+- [x] Verify deletion using disposable accounts and commit the changes.
 
 - [x] Reject reserved custom filament names and safely discard corrupt saved filament data, with tests.
 - [x] Add the dismissible starting-values note for unedited custom filament profiles.
