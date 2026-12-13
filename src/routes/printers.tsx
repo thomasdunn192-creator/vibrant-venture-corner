@@ -161,7 +161,7 @@ function PrinterEditor({ printer, edited, onChange, onReset, onDelete }: EditorP
           <img
             src={printer.image}
             alt={printer.name}
-            className="h-12 w-12 rounded-md object-cover"
+            className="h-12 w-12 shrink-0 rounded-md object-contain"
             loading="lazy"
           />
           <div>

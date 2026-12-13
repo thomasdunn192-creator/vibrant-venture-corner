@@ -26,7 +26,7 @@ export function PrinterSelector({ value, onChange, className }: PrinterSelectorP
           <img
             src={selected.image}
             alt=""
-            className="h-5 w-5 rounded object-cover"
+            className="h-5 w-5 shrink-0 rounded object-contain"
             loading="lazy"
           />
           <span className="truncate">{selected.shortName}</span>
@@ -39,7 +39,7 @@ export function PrinterSelector({ value, onChange, className }: PrinterSelectorP
               <img
                 src={printer.image}
                 alt=""
-                className="h-5 w-5 rounded object-cover"
+                className="h-5 w-5 shrink-0 rounded object-contain"
                 loading="lazy"
               />
               <span>{printer.name}</span>

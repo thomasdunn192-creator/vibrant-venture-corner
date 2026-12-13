@@ -132,7 +132,7 @@ function HomePage() {
                       src={printer.image}
                       alt={printer.name}
                       className={cn(
-                        "rounded-lg object-cover",
+                        "shrink-0 rounded-lg object-contain",
                         isFlagship ? "h-40 w-40" : "h-24 w-24",
                       )}
                       loading="lazy"
