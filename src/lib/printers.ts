@@ -64,7 +64,7 @@ export const STOCK_PRINTERS: Printer[] = [
     hasEnclosure: true,
     hasHeatedChamber: false,
     extruderType: "direct",
-    flagship: true,
+    flagship: false,
   },
   // 22 IDEX v3 specifications: https://visionminer.com/products/22idexv3
   {
