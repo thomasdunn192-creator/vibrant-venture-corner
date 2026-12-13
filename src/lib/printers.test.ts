@@ -4,6 +4,14 @@ import { getStockPrinter, isStockPrinter, resolvePrinters } from "./printers";
 import { FILAMENT_TYPES, getDefaultProfile } from "./filaments";
 import { createDefaultSettings } from "./settings";
 
+test("VisionMiner follows MakerGear and precedes Bambu in printer lists", () => {
+  expect(resolvePrinters().slice(0, 3).map((printer) => printer.id)).toEqual([
+    "makergear-ultra-one",
+    "visionminer-22-idex",
+    "bambu-p1s",
+  ]);
+});
+
 test("VisionMiner 22 IDEX is a default printer with v3 hardware specifications", () => {
   expect(isStockPrinter("visionminer-22-idex")).toBe(true);
   expect(getStockPrinter("visionminer-22-idex")).toMatchObject({

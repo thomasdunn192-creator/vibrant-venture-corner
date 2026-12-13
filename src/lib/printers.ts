@@ -66,6 +66,21 @@ export const STOCK_PRINTERS: Printer[] = [
     extruderType: "direct",
     flagship: true,
   },
+  // 22 IDEX v3 specifications: https://visionminer.com/products/22idexv3
+  {
+    id: "visionminer-22-idex",
+    name: "VisionMiner 22 IDEX",
+    shortName: "22 IDEX",
+    image: printerVisionMinerAsset.url,
+    buildVolume: "350 x 350 x 450 mm",
+    nozzleDiameterDefault: 0.4,
+    maxNozzleTemp: 500,
+    maxBedTemp: 200,
+    hasEnclosure: true,
+    hasHeatedChamber: true,
+    extruderType: "direct",
+    flagship: false,
+  },
   {
     id: "bambu-p1s",
     name: "Bambu Lab P1S",
@@ -134,21 +149,6 @@ export const STOCK_PRINTERS: Printer[] = [
     hasEnclosure: false,
     hasHeatedChamber: false,
     extruderType: "bowden",
-    flagship: false,
-  },
-  // 22 IDEX v3 specifications: https://visionminer.com/products/22idexv3
-  {
-    id: "visionminer-22-idex",
-    name: "VisionMiner 22 IDEX",
-    shortName: "22 IDEX",
-    image: printerVisionMinerAsset.url,
-    buildVolume: "350 x 350 x 450 mm",
-    nozzleDiameterDefault: 0.4,
-    maxNozzleTemp: 500,
-    maxBedTemp: 200,
-    hasEnclosure: true,
-    hasHeatedChamber: true,
-    extruderType: "direct",
     flagship: false,
   },
 ];
