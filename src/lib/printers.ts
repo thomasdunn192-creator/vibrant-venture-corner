@@ -1,5 +1,5 @@
 import printerMakerGearAsset from "@/assets/printer-makergear.png.asset.json";
-import printerBambu from "@/assets/printer-bambu.png";
+import printerBambuAsset from "@/assets/printer-bambu.png.asset.json";
 import printerPrusaCore from "@/assets/printer-prusa-core.png";
 import printerPrusaMk4 from "@/assets/printer-prusa-mk4.png";
 import printerEnder3 from "@/assets/printer-ender3.png";
@@ -68,7 +68,7 @@ export const STOCK_PRINTERS: Printer[] = [
     id: "bambu-p1s",
     name: "Bambu Lab P1S",
     shortName: "P1S",
-    image: printerBambu,
+    image: printerBambuAsset.url,
     buildVolume: "256 x 256 x 256 mm",
     nozzleDiameterDefault: 0.4,
     maxNozzleTemp: 300,
