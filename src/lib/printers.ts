@@ -3,7 +3,7 @@ import printerBambuAsset from "@/assets/printer-bambu.png.asset.json";
 import printerPrusaCoreAsset from "@/assets/printer-prusa-core.png.asset.json";
 import printerPrusaMk4Asset from "@/assets/printer-prusa-mk4.png.asset.json";
 import printerEnder3Asset from "@/assets/printer-ender3.png.asset.json";
-import printerEnder5 from "@/assets/printer-ender5.png";
+import printerEnder5Asset from "@/assets/printer-ender5.png.asset.json";
 
 /** Printer ids are open-ended: the six stock ids plus any user-created printer. */
 export type PrinterId = string;
@@ -124,7 +124,7 @@ export const STOCK_PRINTERS: Printer[] = [
     id: "creality-ender-5",
     name: "Creality Ender 5",
     shortName: "Ender 5",
-    image: printerEnder5,
+    image: printerEnder5Asset.url,
     buildVolume: "350 x 350 x 400 mm",
     nozzleDiameterDefault: 0.4,
     maxNozzleTemp: 260,
