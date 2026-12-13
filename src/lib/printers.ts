@@ -1,5 +1,5 @@
 import printerMakerGearAsset from "@/assets/printer-makergear-cutout.png.asset.json";
-import printerBambuAsset from "@/assets/printer-bambu.png.asset.json";
+import printerBambuAsset from "@/assets/printer-bambu-cutout.png.asset.json";
 import printerPrusaCoreAsset from "@/assets/printer-prusa-core.png.asset.json";
 import printerPrusaMk4Asset from "@/assets/printer-prusa-mk4.png.asset.json";
 import printerEnder3Asset from "@/assets/printer-ender3.png.asset.json";
