@@ -4,10 +4,23 @@ import {
   analyticsFilamentLabel,
   filamentNeedsEnclosure,
   getDefaultProfile,
+  isModified,
+  resetProfileToDefaults,
   validateCustomFilamentName,
 } from "./filaments";
 
 const pc = { name: "PC Blend", needsEnclosure: true, values: { nozzleTempC: 270, bedTempC: 110, printSpeedMmS: 60, fanSpeedPercent: 10, retractionDistanceMm: 1, retractionSpeedMmS: 30 } };
+
+test("manufacturer belongs to an individual filament profile and resets with it", () => {
+  const pla = getDefaultProfile("bambu-p1s", "PLA");
+  pla.manufacturer = "Polymaker";
+  expect(isModified(pla)).toBe(true);
+  expect(getDefaultProfile("bambu-p1s", "PETG").manufacturer).toBe("");
+  expect(getDefaultProfile("makergear-ultra-one", "PLA").manufacturer).toBe("");
+  expect(resetProfileToDefaults(pla).manufacturer).toBe("");
+  const { manufacturer, ...legacyProfile } = getDefaultProfile("bambu-p1s", "PLA");
+  expect(isModified(legacyProfile)).toBe(false);
+});
 
 describe("custom filaments", () => {
   test("names over 30 chars are rejected", () => {

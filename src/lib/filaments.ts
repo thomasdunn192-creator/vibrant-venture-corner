@@ -110,6 +110,8 @@ export interface FilamentProfile {
   retractionDistanceMm: NumberSetting;
   retractionSpeedMmS: NumberSetting;
   chamberTempC: OptionalNumberSetting;
+  /** Optional for compatibility with profiles saved before this field existed. */
+  manufacturer?: string;
   notes: string;
 }
 
@@ -132,6 +134,7 @@ export function createDefaultProfile(
       current: values.chamberTempC ?? 0,
       applicable: values.chamberTempC !== undefined,
     },
+    manufacturer: "",
     notes: "",
   };
 }
@@ -531,7 +534,8 @@ export function isModified(profile: FilamentProfile): boolean {
     profile.retractionDistanceMm.current !== profile.retractionDistanceMm.default ||
     profile.retractionSpeedMmS.current !== profile.retractionSpeedMmS.default ||
     (profile.chamberTempC.applicable && profile.chamberTempC.current !== profile.chamberTempC.default) ||
-    profile.notes.trim().length > 0
+    profile.notes.trim().length > 0 ||
+    (profile.manufacturer ?? "").trim().length > 0
   );
 }
 
@@ -545,5 +549,6 @@ export function resetProfileToDefaults(profile: FilamentProfile): FilamentProfil
   reset.retractionSpeedMmS.current = reset.retractionSpeedMmS.default;
   reset.chamberTempC.current = reset.chamberTempC.default;
   reset.notes = "";
+  reset.manufacturer = "";
   return reset;
 }

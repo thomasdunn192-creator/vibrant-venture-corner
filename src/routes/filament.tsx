@@ -421,6 +421,15 @@ function FilamentPage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
+            <div className="space-y-1.5">
+              <Label htmlFor="filament-manufacturer">Manufacturer (optional)</Label>
+              <Input
+                id="filament-manufacturer"
+                placeholder="e.g. Polymaker, Hatchbox, Prusament"
+                value={profile.manufacturer ?? ""}
+                onChange={(e) => patch({ manufacturer: e.target.value })}
+              />
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <NumberField
                 label="Nozzle temperature"
