@@ -1,7 +1,7 @@
 import printerMakerGearAsset from "@/assets/printer-makergear.png.asset.json";
 import printerBambuAsset from "@/assets/printer-bambu.png.asset.json";
 import printerPrusaCoreAsset from "@/assets/printer-prusa-core.png.asset.json";
-import printerPrusaMk4 from "@/assets/printer-prusa-mk4.png";
+import printerPrusaMk4Asset from "@/assets/printer-prusa-mk4.png.asset.json";
 import printerEnder3 from "@/assets/printer-ender3.png";
 import printerEnder5 from "@/assets/printer-ender5.png";
 
@@ -96,7 +96,7 @@ export const STOCK_PRINTERS: Printer[] = [
     id: "prusa-mk4s",
     name: "Prusa MK4S",
     shortName: "MK4S",
-    image: printerPrusaMk4,
+    image: printerPrusaMk4Asset.url,
     buildVolume: "250 x 210 x 220 mm",
     nozzleDiameterDefault: 0.4,
     maxNozzleTemp: 290,
@@ -141,7 +141,7 @@ export const DEFAULT_PRINTER_ID: PrinterId = "makergear-ultra-one";
 /** Legacy alias: the untouched stock printer list. */
 export const PRINTERS: Printer[] = STOCK_PRINTERS;
 
-export const GENERIC_PRINTER_IMAGE = printerPrusaMk4;
+export const GENERIC_PRINTER_IMAGE = printerPrusaMk4Asset.url;
 
 export function createCustomPrinter(name: string): Printer {
   const slug = name
