@@ -5,6 +5,7 @@ import {
   filamentNeedsEnclosure,
   getDefaultProfile,
   isModified,
+  RESERVED_CUSTOM_FILAMENT_NAMES,
   resetProfileToDefaults,
   validateCustomFilamentName,
 } from "./filaments";
@@ -23,6 +24,16 @@ test("manufacturer belongs to an individual filament profile and resets with it"
 });
 
 describe("custom filaments", () => {
+  for (const reservedName of RESERVED_CUSTOM_FILAMENT_NAMES) {
+    test(`reserved name ${reservedName} is rejected case-insensitively`, () => {
+      expect(validateCustomFilamentName(reservedName, [])).toBe(
+        "That name is reserved. Choose a different filament name.",
+      );
+      expect(validateCustomFilamentName(reservedName.toUpperCase(), [])).toBe(
+        "That name is reserved. Choose a different filament name.",
+      );
+    });
+  }
   test("names over 30 chars are rejected", () => {
     expect(validateCustomFilamentName("x".repeat(31), [])).not.toBeNull();
   });

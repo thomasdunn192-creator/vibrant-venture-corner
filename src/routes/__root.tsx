@@ -134,7 +134,11 @@ function RootComponent() {
             <Toaster />
           </ChatSessionProvider>
         </AppSettingsProvider>
-
+        <footer className="border-t border-border px-4 py-4 text-center text-xs text-muted-foreground">
+          <Link to="/privacy" className="hover:text-foreground hover:underline">
+            Privacy
+          </Link>
+        </footer>
       </ThemeProvider>
     </QueryClientProvider>
   );

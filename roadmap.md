@@ -1,0 +1,10 @@
+# Requested fixes
+
+- [x] Reject reserved custom filament names and safely discard corrupt saved filament data, with tests.
+- [x] Add the dismissible starting-values note for unedited custom filament profiles.
+- [x] Correct the sign-in sync wording.
+- [x] Add a plain-language privacy page, sign-in link, and site-wide footer link (contact email remains a placeholder by request).
+- [x] Schedule daily cleanup of IP hashes after 30 days and usage events after 365 days.
+- [x] Apply non-breaking dependency security fixes without major upgrades; only Zod 4 and esbuild major-line advisories remain by request.
+- [x] Keep the save-status live region mounted and add the test script.
+- [ ] Run the full tests and type check, verify the main flows, and commit (checks passed; commit pending).

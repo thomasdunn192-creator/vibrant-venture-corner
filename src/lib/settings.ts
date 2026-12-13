@@ -15,6 +15,7 @@ import {
   type FilamentType,
   getAllDefaultProfiles,
   getDefaultProfile,
+  isReservedCustomFilamentName,
 } from "./filaments";
 
 const STORAGE_KEY = "printops-v1";
@@ -59,18 +60,53 @@ export function createDefaultSettings(): AppSettings {
   };
 }
 
+const REQUIRED_CUSTOM_FILAMENT_VALUES = [
+  "nozzleTempC",
+  "bedTempC",
+  "printSpeedMmS",
+  "fanSpeedPercent",
+  "retractionDistanceMm",
+  "retractionSpeedMmS",
+] as const;
+
+/** Rejects malformed or unsafe saved data before it can reach profile lookups. */
+function isValidCustomFilament(raw: unknown): raw is CustomFilament {
+  if (!raw || typeof raw !== "object") return false;
+  const candidate = raw as Partial<CustomFilament>;
+  if (
+    typeof candidate.name !== "string" ||
+    candidate.name.trim().length === 0 ||
+    isReservedCustomFilamentName(candidate.name) ||
+    typeof candidate.needsEnclosure !== "boolean" ||
+    !candidate.values ||
+    typeof candidate.values !== "object"
+  ) {
+    return false;
+  }
+  const values = candidate.values as unknown as Record<string, unknown>;
+  const isFiniteNumber = (value: unknown): value is number =>
+    typeof value === "number" && Number.isFinite(value);
+  return (
+    REQUIRED_CUSTOM_FILAMENT_VALUES.every((key) => isFiniteNumber(values[key])) &&
+    (values["chamberTempC"] === undefined || isFiniteNumber(values["chamberTempC"]))
+  );
+}
+
 /** Accepts the shared list, or a per-machine map from an older save (merged by name). */
 function normalizeCustomFilaments(raw: unknown): CustomFilament[] {
-  if (Array.isArray(raw)) return raw as CustomFilament[];
   if (!raw || typeof raw !== "object") return [];
+  const lists = Array.isArray(raw)
+    ? [raw]
+    : Object.values(raw as Record<string, unknown>).filter(Array.isArray);
   const seen = new Set<string>();
   const out: CustomFilament[] = [];
-  for (const list of Object.values(raw as Record<string, CustomFilament[]>)) {
-    for (const f of list ?? []) {
-      const key = f.name.toLowerCase();
+  for (const list of lists) {
+    for (const candidate of list) {
+      if (!isValidCustomFilament(candidate)) continue;
+      const key = candidate.name.toLowerCase();
       if (!seen.has(key) && out.length < MAX_CUSTOM_FILAMENTS) {
         seen.add(key);
-        out.push(f);
+        out.push(candidate);
       }
     }
   }
@@ -88,12 +124,12 @@ function ensurePrinterData(settings: AppSettings): AppSettings {
   const profiles = { ...settings.profiles };
   const setupProgress = { ...settings.setupProgress };
   for (const id of ids) {
-    if (!profiles[id]) {
+    if (!Object.hasOwn(profiles, id) || !profiles[id]) {
       profiles[id] = getAllDefaultProfiles(id, settings.customFilaments);
       changed = true;
     } else {
       for (const f of settings.customFilaments) {
-        if (!profiles[id]![f.name]) {
+        if (!Object.hasOwn(profiles[id]!, f.name) || !profiles[id]![f.name]) {
           profiles[id] = {
             ...profiles[id]!,
             [f.name]: getDefaultProfile(id, f.name, settings.customFilaments),
@@ -153,10 +189,14 @@ export function getProfile(
   printerId: PrinterId,
   filamentType: FilamentType,
 ): FilamentProfile {
-  return (
-    settings.profiles[printerId]?.[filamentType] ??
-    getDefaultProfile(printerId, filamentType, settings.customFilaments)
-  );
+  const printerProfiles = Object.hasOwn(settings.profiles, printerId)
+    ? settings.profiles[printerId]
+    : undefined;
+  const profile =
+    printerProfiles && Object.hasOwn(printerProfiles, filamentType)
+      ? printerProfiles[filamentType]
+      : undefined;
+  return profile ?? getDefaultProfile(printerId, filamentType, settings.customFilaments);
 }
 
 export function getSetupProgress(settings: AppSettings, printerId: PrinterId): boolean[] {
@@ -198,8 +238,12 @@ export function useAppSettings() {
   const updateProfile = useCallback(
     (printerId: PrinterId, type: FilamentType, patch: Partial<FilamentProfile>) => {
       setSettingsState((prev) => {
-        const base = prev.profiles[printerId] ?? getAllDefaultProfiles(printerId, prev.customFilaments);
-        const current = base[type] ?? getDefaultProfile(printerId, type, prev.customFilaments);
+        const base = Object.hasOwn(prev.profiles, printerId)
+          ? prev.profiles[printerId]!
+          : getAllDefaultProfiles(printerId, prev.customFilaments);
+        const current = Object.hasOwn(base, type)
+          ? base[type]!
+          : getDefaultProfile(printerId, type, prev.customFilaments);
         return {
           ...prev,
           profiles: {
@@ -214,7 +258,9 @@ export function useAppSettings() {
 
   const resetProfile = useCallback((printerId: PrinterId, type: FilamentType) => {
     setSettingsState((prev) => {
-      const base = prev.profiles[printerId] ?? getAllDefaultProfiles(printerId, prev.customFilaments);
+      const base = Object.hasOwn(prev.profiles, printerId)
+        ? prev.profiles[printerId]!
+        : getAllDefaultProfiles(printerId, prev.customFilaments);
       return {
         ...prev,
         profiles: {

@@ -15,6 +15,25 @@ export type FilamentType = string;
 
 export const MAX_CUSTOM_FILAMENTS = 20;
 export const CUSTOM_FILAMENT_NAME_MAX = 30;
+
+/** Object prototype keys cannot safely be used as filament profile names. */
+export const RESERVED_CUSTOM_FILAMENT_NAMES = [
+  "constructor",
+  "toString",
+  "valueOf",
+  "hasOwnProperty",
+  "isPrototypeOf",
+  "propertyIsEnumerable",
+  "toLocaleString",
+  "prototype",
+  "__proto__",
+] as const;
+
+export function isReservedCustomFilamentName(name: string): boolean {
+  const lower = name.trim().toLowerCase();
+  return RESERVED_CUSTOM_FILAMENT_NAMES.some((reserved) => reserved.toLowerCase() === lower);
+}
+
 /** Built-ins that warp or crack without an enclosure. */
 const ENCLOSURE_BUILT_INS: readonly string[] = ["ABS", "ASA", "Nylon"];
 
@@ -67,6 +86,9 @@ export function validateCustomFilamentName(raw: string, existing: string[]): str
   if (name.length > CUSTOM_FILAMENT_NAME_MAX) return `Keep the name to ${CUSTOM_FILAMENT_NAME_MAX} characters or fewer.`;
   // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f]/.test(name)) return "The name can't contain line breaks or control characters.";
+  if (isReservedCustomFilamentName(name)) {
+    return "That name is reserved. Choose a different filament name.";
+  }
   const lower = name.toLowerCase();
   if (existing.some((n) => n.toLowerCase() === lower)) return "A filament with that name already exists.";
   return null;

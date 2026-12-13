@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FilamentRouteImport } from './routes/filament'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as PrintersRouteImport } from './routes/printers'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as TroubleshootingRouteImport } from './routes/troubleshooting'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -48,6 +49,11 @@ const PrintersRoute = PrintersRouteImport.update({
   path: '/printers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SetupRoute = SetupRouteImport.update({
   id: '/setup',
   path: '/setup',
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/filament': typeof FilamentRoute
   '/history': typeof HistoryRoute
   '/printers': typeof PrintersRoute
+  '/privacy': typeof PrivacyRoute
   '/setup': typeof SetupRoute
   '/troubleshooting': typeof TroubleshootingRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/filament': typeof FilamentRoute
   '/history': typeof HistoryRoute
   '/printers': typeof PrintersRoute
+  '/privacy': typeof PrivacyRoute
   '/setup': typeof SetupRoute
   '/troubleshooting': typeof TroubleshootingRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/filament': typeof FilamentRoute
   '/history': typeof HistoryRoute
   '/printers': typeof PrintersRoute
+  '/privacy': typeof PrivacyRoute
   '/setup': typeof SetupRoute
   '/troubleshooting': typeof TroubleshootingRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
     | '/filament'
     | '/history'
     | '/printers'
+    | '/privacy'
     | '/setup'
     | '/troubleshooting'
     | '/admin'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
     | '/filament'
     | '/history'
     | '/printers'
+    | '/privacy'
     | '/setup'
     | '/troubleshooting'
     | '/admin'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
     | '/filament'
     | '/history'
     | '/printers'
+    | '/privacy'
     | '/setup'
     | '/troubleshooting'
     | '/_authenticated/admin'
@@ -137,6 +149,7 @@ export interface RootRouteChildren {
   FilamentRoute: typeof FilamentRoute
   HistoryRoute: typeof HistoryRoute
   PrintersRoute: typeof PrintersRoute
+  PrivacyRoute: typeof PrivacyRoute
   SetupRoute: typeof SetupRoute
   TroubleshootingRoute: typeof TroubleshootingRoute
 }
@@ -185,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrintersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/setup': {
       id: '/setup'
       path: '/setup'
@@ -227,6 +247,7 @@ const rootRouteChildren: RootRouteChildren = {
   FilamentRoute: FilamentRoute,
   HistoryRoute: HistoryRoute,
   PrintersRoute: PrintersRoute,
+  PrivacyRoute: PrivacyRoute,
   SetupRoute: SetupRoute,
   TroubleshootingRoute: TroubleshootingRoute,
 }

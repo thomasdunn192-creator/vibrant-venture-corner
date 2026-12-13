@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { Printer } from "lucide-react";
 
@@ -109,7 +109,7 @@ function AuthPage() {
           <CardHeader>
             <CardTitle>{mode === "signin" ? "Sign in" : "Create an account"}</CardTitle>
             <CardDescription>
-              Sign in to sync your settings across devices.
+              Sign in to sync your printers and troubleshooting history across devices.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -167,6 +167,13 @@ function AuthPage() {
                 on this device only — they won't be saved for next time or synced across devices.
               </p>
             </div>
+            <p className="text-center text-xs text-muted-foreground">
+              Learn how PrintOps handles your data on our{" "}
+              <Link to="/privacy" className="text-primary underline underline-offset-4">
+                Privacy page
+              </Link>
+              .
+            </p>
           </CardContent>
 
         </Card>

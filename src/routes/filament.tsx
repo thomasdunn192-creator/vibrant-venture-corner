@@ -10,6 +10,7 @@ import {
   Check,
   CircleAlert,
   ChevronDown,
+  X,
 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -176,6 +177,8 @@ function FilamentPage() {
   const [edited, setEdited] = useState(false);
   /** Whether the printer-limits notice is collapsed; remembered on this device. */
   const [limitsMinimized, setLimitsMinimized] = useState(false);
+  /** The printer + filament pair whose starting-values note was dismissed. */
+  const [dismissedStartingNotice, setDismissedStartingNotice] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -201,6 +204,9 @@ function FilamentPage() {
   const printer = getPrinterById(settings.selectedPrinterId, printers);
   const filament = settings.selectedFilamentType;
   const profile = getProfile(settings, settings.selectedPrinterId, filament);
+  const startingNoticeKey = `${settings.selectedPrinterId}:${filament}`;
+  const showStartingNotice =
+    isCustom && !isModified(profile) && dismissedStartingNotice !== startingNoticeKey;
   const capabilityWarnings = getFilamentCapabilityWarnings(
     settings.selectedPrinterId,
     filament,
@@ -421,6 +427,27 @@ function FilamentPage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
+            {showStartingNotice && (
+              <div
+                role="note"
+                className="flex items-start gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+              >
+                <p className="flex-1">
+                  Starting values were copied from when you created this filament. Review
+                  temperatures, speed and retraction for this machine.
+                </p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="-mr-1 -mt-1 h-6 w-6 shrink-0"
+                  aria-label="Dismiss starting values note"
+                  onClick={() => setDismissedStartingNotice(startingNoticeKey)}
+                >
+                  <X className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="filament-manufacturer">Manufacturer (optional)</Label>
               <Input
@@ -522,24 +549,26 @@ function FilamentPage() {
               Starting points — fine-tune for your specific filament brand.
             </p>
 
-            {edited && (
-              <p
-                aria-live="polite"
-                className={cn(
-                  "flex items-center gap-1.5 text-xs",
-                  saveError ? "text-destructive" : "text-muted-foreground",
-                )}
-              >
-                {saveError ? (
-                  <CircleAlert className="h-3.5 w-3.5 shrink-0" />
-                ) : (
-                  <Check className="h-3.5 w-3.5 shrink-0" />
-                )}
-                {saveError
-                  ? "Couldn't save changes on this device"
-                  : "Changes saved on this device"}
-              </p>
-            )}
+            <p
+              aria-live="polite"
+              className={cn(
+                "flex items-center gap-1.5 text-xs",
+                saveError ? "text-destructive" : "text-muted-foreground",
+              )}
+            >
+              {edited && (
+                <>
+                  {saveError ? (
+                    <CircleAlert className="h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <Check className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  {saveError
+                    ? "Couldn't save changes on this device"
+                    : "Changes saved on this device"}
+                </>
+              )}
+            </p>
 
             {isModified(profile) && (
               <div className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-primary">
