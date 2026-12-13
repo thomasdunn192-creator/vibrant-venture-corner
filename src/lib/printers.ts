@@ -2,7 +2,7 @@ import printerMakerGearAsset from "@/assets/printer-makergear-cutout.png.asset.j
 import printerBambuAsset from "@/assets/printer-bambu-cutout.png.asset.json";
 import printerPrusaCoreAsset from "@/assets/printer-prusa-core.png.asset.json";
 import printerPrusaMk4Asset from "@/assets/printer-prusa-mk4.png.asset.json";
-import printerEnder3Asset from "@/assets/printer-ender3.png.asset.json";
+import printerEnder3Asset from "@/assets/printer-ender3-cutout.png.asset.json";
 import printerEnder5Asset from "@/assets/printer-ender5.png.asset.json";
 
 /** Printer ids are open-ended: the six stock ids plus any user-created printer. */
