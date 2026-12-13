@@ -137,6 +137,40 @@ export function createDefaultProfile(
 }
 
 export const DEFAULT_PROFILES: Record<PrinterId, Record<BuiltInFilamentType, FilamentProfile>> = {
+  // Conservative starting points, not manufacturer-certified material presets.
+  // Keep the chamber off for PLA, PETG and TPU; warm it for warp-prone materials.
+  "visionminer-22-idex": {
+    PLA: createDefaultProfile("visionminer-22-idex", "PLA", {
+      nozzleTempC: 210, bedTempC: 60, printSpeedMmS: 60,
+      fanSpeedPercent: 100, retractionDistanceMm: 0.6, retractionSpeedMmS: 35,
+      chamberTempC: 0,
+    }),
+    PETG: createDefaultProfile("visionminer-22-idex", "PETG", {
+      nozzleTempC: 240, bedTempC: 80, printSpeedMmS: 45,
+      fanSpeedPercent: 40, retractionDistanceMm: 0.8, retractionSpeedMmS: 30,
+      chamberTempC: 0,
+    }),
+    ABS: createDefaultProfile("visionminer-22-idex", "ABS", {
+      nozzleTempC: 250, bedTempC: 100, printSpeedMmS: 50,
+      fanSpeedPercent: 10, retractionDistanceMm: 0.6, retractionSpeedMmS: 35,
+      chamberTempC: 50,
+    }),
+    ASA: createDefaultProfile("visionminer-22-idex", "ASA", {
+      nozzleTempC: 255, bedTempC: 100, printSpeedMmS: 50,
+      fanSpeedPercent: 10, retractionDistanceMm: 0.6, retractionSpeedMmS: 35,
+      chamberTempC: 50,
+    }),
+    TPU: createDefaultProfile("visionminer-22-idex", "TPU", {
+      nozzleTempC: 225, bedTempC: 50, printSpeedMmS: 25,
+      fanSpeedPercent: 40, retractionDistanceMm: 1, retractionSpeedMmS: 25,
+      chamberTempC: 0,
+    }),
+    Nylon: createDefaultProfile("visionminer-22-idex", "Nylon", {
+      nozzleTempC: 265, bedTempC: 80, printSpeedMmS: 40,
+      fanSpeedPercent: 10, retractionDistanceMm: 0.8, retractionSpeedMmS: 30,
+      chamberTempC: 50,
+    }),
+  },
   "makergear-ultra-one": {
     PLA: createDefaultProfile("makergear-ultra-one", "PLA", {
       nozzleTempC: 205,

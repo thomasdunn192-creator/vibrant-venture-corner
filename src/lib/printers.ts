@@ -4,8 +4,9 @@ import printerPrusaCoreAsset from "@/assets/printer-prusa-core.png.asset.json";
 import printerPrusaMk4Asset from "@/assets/printer-prusa-mk4.png.asset.json";
 import printerEnder3Asset from "@/assets/printer-ender3-cutout.png.asset.json";
 import printerEnder5Asset from "@/assets/printer-ender5-cutout.png.asset.json";
+import printerVisionMinerAsset from "@/assets/printer-visionminer.png.asset.json";
 
-/** Printer ids are open-ended: the six stock ids plus any user-created printer. */
+/** Printer ids are open-ended: stock ids plus any user-created printer. */
 export type PrinterId = string;
 
 export type StockPrinterId =
@@ -14,7 +15,8 @@ export type StockPrinterId =
   | "prusa-core-one"
   | "prusa-mk4s"
   | "creality-ender-3"
-  | "creality-ender-5";
+  | "creality-ender-5"
+  | "visionminer-22-idex";
 
 export interface Printer {
   id: PrinterId;
@@ -132,6 +134,21 @@ export const STOCK_PRINTERS: Printer[] = [
     hasEnclosure: false,
     hasHeatedChamber: false,
     extruderType: "bowden",
+    flagship: false,
+  },
+  // 22 IDEX v3 specifications: https://visionminer.com/products/22idexv3
+  {
+    id: "visionminer-22-idex",
+    name: "VisionMiner 22 IDEX",
+    shortName: "22 IDEX",
+    image: printerVisionMinerAsset.url,
+    buildVolume: "350 x 350 x 450 mm",
+    nozzleDiameterDefault: 0.4,
+    maxNozzleTemp: 500,
+    maxBedTemp: 200,
+    hasEnclosure: true,
+    hasHeatedChamber: true,
+    extruderType: "direct",
     flagship: false,
   },
 ];

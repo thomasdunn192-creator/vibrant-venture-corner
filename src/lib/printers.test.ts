@@ -1,0 +1,33 @@
+// @ts-ignore -- bun provides this module at test time
+import { expect, test } from "bun:test";
+import { getStockPrinter, isStockPrinter, resolvePrinters } from "./printers";
+import { FILAMENT_TYPES, getDefaultProfile } from "./filaments";
+import { createDefaultSettings } from "./settings";
+
+test("VisionMiner 22 IDEX is a default printer with v3 hardware specifications", () => {
+  expect(isStockPrinter("visionminer-22-idex")).toBe(true);
+  expect(getStockPrinter("visionminer-22-idex")).toMatchObject({
+    name: "VisionMiner 22 IDEX",
+    buildVolume: "350 x 350 x 450 mm",
+    nozzleDiameterDefault: 0.4,
+    maxNozzleTemp: 500,
+    maxBedTemp: 200,
+    hasEnclosure: true,
+    hasHeatedChamber: true,
+    extruderType: "direct",
+  });
+  expect(resolvePrinters().some((p) => p.id === "visionminer-22-idex")).toBe(true);
+});
+
+test("VisionMiner has independent filament defaults and setup progress", () => {
+  const settings = createDefaultSettings();
+  expect(settings.setupProgress["visionminer-22-idex"]).toHaveLength(7);
+  for (const type of FILAMENT_TYPES) {
+    const profile = getDefaultProfile("visionminer-22-idex", type);
+    expect(profile.printerId).toBe("visionminer-22-idex");
+    expect(profile.chamberTempC.applicable).toBe(true);
+    expect(settings.profiles["visionminer-22-idex"]?.[type]).toEqual(profile);
+  }
+  expect(getDefaultProfile("visionminer-22-idex", "PLA").chamberTempC.default).toBe(0);
+  expect(getDefaultProfile("visionminer-22-idex", "ABS").chamberTempC.default).toBe(50);
+});
