@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import {
   BarChart3,
   FlaskConical,
@@ -10,7 +10,6 @@ import {
   MessageSquareText,
   Printer,
   UserCircle2,
-  Trash2,
   Wrench,
 } from "lucide-react";
 
@@ -26,7 +25,6 @@ import { Button } from "@/components/ui/button";
 import { PrinterSelector } from "@/components/printer-selector";
 import { useAppSettingsContext } from "@/components/app-settings-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { DeleteMyAccount } from "@/components/delete-my-account";
 import { useAuth } from "@/hooks/use-auth";
 import { useTrackEvent } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,7 +41,6 @@ export function AppShell({ children }: AppShellProps) {
   const { user, isAdmin } = useAuth();
   const track = useTrackEvent();
   const lastTracked = useRef<string | null>(null);
-  const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
 
   useEffect(() => {
     if (lastTracked.current === currentPath) return;
@@ -130,6 +127,12 @@ export function AppShell({ children }: AppShellProps) {
                     {user.email}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to="/account" className="flex items-center gap-2">
+                      <UserCircle2 className="h-4 w-4" />
+                      My Account
+                    </Link>
+                  </DropdownMenuItem>
                   {isAdmin && (
                     <DropdownMenuItem asChild>
                       <Link to="/admin" className="flex items-center gap-2">
@@ -141,11 +144,6 @@ export function AppShell({ children }: AppShellProps) {
                   <DropdownMenuItem onClick={handleSignOut} className="flex items-center gap-2">
                     <LogOut className="h-4 w-4" />
                     Sign out
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => setDeleteAccountOpen(true)} className="flex items-center gap-2 text-destructive">
-                    <Trash2 className="h-4 w-4" />
-                    Delete my account
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -184,7 +182,6 @@ export function AppShell({ children }: AppShellProps) {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
-      {user && <DeleteMyAccount open={deleteAccountOpen} onOpenChange={setDeleteAccountOpen} />}
 
     </div>
   );

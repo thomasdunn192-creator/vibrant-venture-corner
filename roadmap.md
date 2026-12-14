@@ -29,3 +29,7 @@
 - [x] Add confirmed self-service deletion, limited to the verified caller, with shared account-data cleanup.
 - [x] Add account-menu access and explain device/AI-copy limits on the confirmation and privacy page.
 - [x] Test safeguards and verify deletion with a disposable signed-in account, then commit.
+
+# My Account page
+- [x] Add a signed-in My Account page with basic information and existing deletion confirmation.
+- [x] Update the Account menu and privacy directions, verify the page and deletion flow, then commit.
