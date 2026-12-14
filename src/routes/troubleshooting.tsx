@@ -601,6 +601,11 @@ function ChatPanel({ pending, signedIn, onSaveExchange }: ChatPanelProps) {
           </p>
         )}
 
+        <p className="mt-2 text-xs text-muted-foreground">
+          AI answers can be wrong. Check your printer manufacturer&apos;s guidance, and never leave a heating
+          printer unattended.
+        </p>
+
       </CardContent>
     </Card>
   );

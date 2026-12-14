@@ -606,7 +606,8 @@ function FilamentPage() {
             </div>
 
             <p className="text-xs text-muted-foreground">
-              Starting points — fine-tune for your specific filament brand.
+              Starting points only. Results vary by filament brand, printer condition and room. Check your printer
+              manufacturer&apos;s limits and safety guidance, and never leave a heating printer unattended.
             </p>
 
             <p
