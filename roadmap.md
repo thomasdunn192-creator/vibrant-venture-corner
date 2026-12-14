@@ -17,3 +17,10 @@
 - [x] Apply non-breaking dependency security fixes without major upgrades; only Zod 4 and esbuild major-line advisories remain by request.
 - [x] Keep the save-status live region mounted and add the test script.
 - [x] Run the full tests and type check, verify the main flows, and commit.
+
+# Harden filament account sync
+- [x] Per-item updatedAt, newest-wins merge, deletion markers (30 days), re-pull on focus/visibility and before push
+- [x] First sign-in merge message
+- [x] Signed-in sync status with retry/backoff
+- [x] Tighter size limits (notes 2000, manufacturer 100, 30 printers), lenient loading
+- [x] Tests

@@ -174,6 +174,7 @@ function FilamentPage() {
     deleteCustomFilament,
     syncProfileToAllPrinters,
     saveError,
+    filamentSync,
   } = useAppSettingsContext();
   const [addOpen, setAddOpen] = useState(false);
   const [syncOpen, setSyncOpen] = useState(false);
@@ -418,6 +419,22 @@ function FilamentPage() {
         )}
 
 
+        {filamentSync.mergedNotice && (
+          <div
+            role="status"
+            className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-primary"
+          >
+            <span>We combined this device's filament settings with your account.</span>
+            <button
+              type="button"
+              onClick={filamentSync.dismissMergedNotice}
+              aria-label="Dismiss message"
+              className="shrink-0 rounded p-0.5 hover:bg-primary/10"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
         <Card>
           <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -495,6 +512,7 @@ function FilamentPage() {
                 id="filament-manufacturer"
                 placeholder="e.g. Polymaker, Hatchbox, Prusament"
                 value={profile.manufacturer ?? ""}
+                maxLength={100}
                 onChange={(e) => patch({ manufacturer: e.target.value })}
               />
             </div>
@@ -581,6 +599,7 @@ function FilamentPage() {
                 id="notes"
                 placeholder="e.g. works better with door cracked open, brand-specific quirks..."
                 value={profile.notes}
+                maxLength={2000}
                 onChange={(e) => patch({ notes: e.target.value })}
                 rows={4}
               />
@@ -610,6 +629,32 @@ function FilamentPage() {
                 </>
               )}
             </p>
+
+            {filamentSync.signedIn && (
+              <p
+                aria-live="polite"
+                className={cn(
+                  "flex items-center gap-1.5 text-xs",
+                  filamentSync.status === "error" ? "text-destructive" : "text-muted-foreground",
+                )}
+              >
+                {edited && filamentSync.status !== "idle" && (
+                  <>
+                    {filamentSync.status === "error" ? (
+                      <CircleAlert className="h-3.5 w-3.5 shrink-0" />
+                    ) : (
+                      <Check className="h-3.5 w-3.5 shrink-0" />
+                    )}
+                    {filamentSync.status === "error"
+                      ? "Couldn't sync to your account. Will retry."
+                      : "Synced to your account"}
+                  </>
+                )}
+              </p>
+            )}
+            {filamentSync.signedIn && filamentSync.warning && (
+              <p className="text-xs text-muted-foreground">{filamentSync.warning}</p>
+            )}
 
             {isModified(profile) && (
               <div className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-primary">

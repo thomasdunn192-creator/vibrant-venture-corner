@@ -17,6 +17,11 @@ import {
   getDefaultProfile,
   isReservedCustomFilamentName,
 } from "./filaments";
+import {
+  mergeFilamentState,
+  type FilamentDeletions,
+  type FilamentSyncState,
+} from "./filament-sync-state";
 
 const STORAGE_KEY = "printops-v1";
 
@@ -31,6 +36,8 @@ export interface AppSettings {
   customPrinters: Printer[];
   /** Filaments the user created; available on every printer. */
   customFilaments: CustomFilament[];
+  /** Recently deleted custom filaments, so a stale device can't bring them back. */
+  deletedCustomFilaments: FilamentDeletions;
 }
 
 const STEP_COUNTS: Record<string, number> = {
@@ -57,8 +64,23 @@ export function createDefaultSettings(): AppSettings {
     printerOverrides: {},
     customPrinters: [],
     customFilaments: [],
+    deletedCustomFilaments: {},
   };
 }
+
+function normalizeDeletions(raw: unknown): FilamentDeletions {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out: FilamentDeletions = {};
+  for (const [name, at] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof at === "number" && Number.isFinite(at)) out[name.toLowerCase()] = at;
+  }
+  return out;
+}
+
+const stampAll = (table: Record<FilamentType, FilamentProfile>, now: number) =>
+  Object.fromEntries(
+    Object.entries(table).map(([type, profile]) => [type, { ...profile, updatedAt: now }]),
+  ) as Record<FilamentType, FilamentProfile>;
 
 const REQUIRED_CUSTOM_FILAMENT_VALUES = [
   "nozzleTempC",
@@ -166,6 +188,7 @@ export function loadSettings(): AppSettings {
       printerOverrides: parsed.printerOverrides ?? {},
       customPrinters: parsed.customPrinters ?? [],
       customFilaments: normalizeCustomFilaments(parsed.customFilaments),
+      deletedCustomFilaments: normalizeDeletions(parsed.deletedCustomFilaments),
     });
   } catch {
     return createDefaultSettings();
@@ -281,7 +304,7 @@ export function useAppSettings() {
           ...prev,
           profiles: {
             ...prev.profiles,
-            [printerId]: { ...base, [type]: { ...current, ...patch } },
+            [printerId]: { ...base, [type]: { ...current, ...patch, updatedAt: Date.now() } },
           },
         };
       });
@@ -298,7 +321,10 @@ export function useAppSettings() {
         ...prev,
         profiles: {
           ...prev.profiles,
-          [printerId]: { ...base, [type]: getDefaultProfile(printerId, type, prev.customFilaments) },
+          [printerId]: {
+            ...base,
+            [type]: { ...getDefaultProfile(printerId, type, prev.customFilaments), updatedAt: Date.now() },
+          },
         },
       };
     });
@@ -309,7 +335,7 @@ export function useAppSettings() {
       ...prev,
       profiles: {
         ...prev.profiles,
-        [printerId]: getAllDefaultProfiles(printerId, prev.customFilaments),
+        [printerId]: stampAll(getAllDefaultProfiles(printerId, prev.customFilaments), Date.now()),
       },
     }));
   }, []);
@@ -379,9 +405,12 @@ export function useAppSettings() {
       );
       if (taken || prev.customFilaments.length >= MAX_CUSTOM_FILAMENTS) return prev;
       ok = true;
+      const deletedCustomFilaments = { ...prev.deletedCustomFilaments };
+      delete deletedCustomFilaments[filament.name.toLowerCase()];
       return ensurePrinterData({
         ...prev,
-        customFilaments: [...prev.customFilaments, filament],
+        deletedCustomFilaments,
+        customFilaments: [...prev.customFilaments, { ...filament, updatedAt: Date.now() }],
         selectedFilamentType: filament.name,
       });
     });
@@ -400,6 +429,7 @@ export function useAppSettings() {
       return ensurePrinterData({
         ...prev,
         customFilaments: prev.customFilaments.filter((f) => f.name !== name),
+        deletedCustomFilaments: { ...prev.deletedCustomFilaments, [name.toLowerCase()]: Date.now() },
         profiles,
         selectedFilamentType: prev.selectedFilamentType === name ? "PLA" : prev.selectedFilamentType,
       });
@@ -421,7 +451,7 @@ export function useAppSettings() {
             : getDefaultProfile(printer.id, filamentType, prev.customFilaments);
           profiles[printer.id] = {
             ...base,
-            [filamentType]: syncFilamentProfile(source, target, mode),
+            [filamentType]: { ...syncFilamentProfile(source, target, mode), updatedAt: Date.now() },
           };
         }
         return ensurePrinterData({ ...prev, profiles });
@@ -430,26 +460,13 @@ export function useAppSettings() {
     [],
   );
 
-  /** Merges account filament state over device defaults after sign-in. */
-  const applyRemoteFilamentState = useCallback(
-    (
-      remoteProfiles: AppSettings["profiles"],
-      remoteCustomFilaments: CustomFilament[],
-    ) => {
-      setSettingsState((prev) => {
-        const customFilaments = normalizeCustomFilaments([
-          ...remoteCustomFilaments,
-          ...prev.customFilaments,
-        ]);
-        const profiles = { ...prev.profiles };
-        for (const [printerId, remoteTable] of Object.entries(remoteProfiles)) {
-          profiles[printerId] = { ...(profiles[printerId] ?? {}), ...remoteTable };
-        }
-        return ensurePrinterData({ ...prev, profiles, customFilaments });
-      });
-    },
-    [],
-  );
+  /** Newest-wins merge of account filament state into this device's state. */
+  const applyRemoteFilamentState = useCallback((remote: FilamentSyncState) => {
+    setSettingsState((prev) => {
+      const merged = mergeFilamentState(filamentStateOf(prev), remote);
+      return ensurePrinterData({ ...prev, ...merged });
+    });
+  }, []);
 
   /** Applies printer edits pulled down from the user's account. */
   const applyRemotePrinterState = useCallback(
@@ -489,5 +506,14 @@ export function useAppSettings() {
     syncProfileToAllPrinters,
     addCustomFilament,
     deleteCustomFilament,
+  };
+}
+
+/** The parts of the settings that sync to an account as filament data. */
+export function filamentStateOf(settings: AppSettings): FilamentSyncState {
+  return {
+    profiles: settings.profiles,
+    customFilaments: settings.customFilaments,
+    deletedCustomFilaments: settings.deletedCustomFilaments,
   };
 }

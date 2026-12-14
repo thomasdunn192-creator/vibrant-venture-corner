@@ -51,6 +51,8 @@ export interface CustomFilament {
   name: string;
   needsEnclosure: boolean;
   values: FilamentValues;
+  /** When the user last created or edited it (ms); missing on older saves. */
+  updatedAt?: number;
 }
 
 /** Shared min/max for every filament number field. */
@@ -135,6 +137,8 @@ export interface FilamentProfile {
   /** Optional for compatibility with profiles saved before this field existed. */
   manufacturer?: string;
   notes: string;
+  /** When the user last edited it (ms); missing means untouched or saved before timestamps. */
+  updatedAt?: number;
 }
 
 export function createDefaultProfile(
@@ -572,5 +576,6 @@ export function resetProfileToDefaults(profile: FilamentProfile): FilamentProfil
   reset.chamberTempC.current = reset.chamberTempC.default;
   reset.notes = "";
   reset.manufacturer = "";
+  delete reset.updatedAt;
   return reset;
 }

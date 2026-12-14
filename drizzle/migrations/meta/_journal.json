@@ -15,6 +15,13 @@
       "when": 1797137557387,
       "tag": "0001_create_user_filament_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797220881377,
+      "tag": "0002_filament_deletion_markers",
+      "breakpoints": true
     }
   ]
 }

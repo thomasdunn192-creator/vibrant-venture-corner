@@ -144,6 +144,7 @@ export type Database = {
         Row: {
           created_at: string
           custom_filaments: NonNullable<Json>
+          deleted_custom_filaments: NonNullable<Json>
           id: string
           profiles: NonNullable<Json>
           updated_at: string
@@ -153,6 +154,7 @@ export type Database = {
         Insert: {
           created_at?: string
           custom_filaments?: NonNullable<Json>
+          deleted_custom_filaments?: NonNullable<Json>
           id?: string
           profiles?: NonNullable<Json>
           updated_at?: string
@@ -161,6 +163,7 @@ export type Database = {
         Update: {
           created_at?: string
           custom_filaments?: NonNullable<Json>
+          deleted_custom_filaments?: NonNullable<Json>
           id?: string
           profiles?: NonNullable<Json>
           updated_at?: string

@@ -1,0 +1,1 @@
+ALTER TABLE public.user_filament_settings ADD COLUMN IF NOT EXISTS deleted_custom_filaments jsonb NOT NULL DEFAULT '{}'::jsonb;

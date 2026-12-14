@@ -2,7 +2,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createDefaultSettings, getProfile, loadSettings, saveSettings, syncFilamentProfile } from "./settings";
 import { getDefaultProfile, RESERVED_CUSTOM_FILAMENT_NAMES } from "./filaments";
-import { remoteProfilesWithoutConcurrentEdits } from "./filament-sync-state";
 
 const globals = globalThis as unknown as Record<string, unknown>;
 const originalWindow = globals["window"];
@@ -121,24 +120,6 @@ describe("syncFilamentProfile", () => {
       unsupportedTarget.chamberTempC,
     );
   });
-});
-
-test("account downloads preserve only profiles edited while the download was in flight", () => {
-  const original = getDefaultProfile("makergear-ultra-one", "PLA");
-  const atStart = { "makergear-ultra-one": { PLA: original } };
-  const current = structuredClone(atStart);
-  current["makergear-ultra-one"]!.PLA.nozzleTempC.current = 230;
-  const remote = {
-    "makergear-ultra-one": {
-      PLA: { ...original, nozzleTempC: { ...original.nozzleTempC, current: 250 } },
-      PETG: getDefaultProfile("makergear-ultra-one", "PETG"),
-    },
-  };
-
-  const result = remoteProfilesWithoutConcurrentEdits(remote, atStart, current);
-
-  expect(result["makergear-ultra-one"]?.["PLA"]).toBeUndefined();
-  expect(result["makergear-ultra-one"]?.["PETG"]).toEqual(remote["makergear-ultra-one"]["PETG"]);
 });
 
 describe("saveSettings", () => {

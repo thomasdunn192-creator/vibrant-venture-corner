@@ -2,12 +2,13 @@ import { createContext, useContext, type ReactNode } from "react";
 import { useAppSettings } from "@/lib/settings";
 import { usePrinterProfileSync } from "@/lib/printer-sync";
 import { useFilamentProfileSync } from "@/lib/filament-sync";
-import type { AppSettings } from "@/lib/settings";
+import { filamentStateOf, type AppSettings } from "@/lib/settings";
 
 type AppSettingsValue = ReturnType<typeof useAppSettings> & {
   /** True when printer edits are being mirrored to a signed-in account. */
   accountSyncEnabled: boolean;
   forgetRemotePrinter: (printerId: string) => void;
+  filamentSync: ReturnType<typeof useFilamentProfileSync>;
 };
 
 const AppSettingsContext = createContext<AppSettingsValue | null>(null);
@@ -20,16 +21,15 @@ export function AppSettingsProvider({ children }: { children: ReactNode }) {
     customPrinters: value.settings.customPrinters,
     applyRemotePrinterState: value.applyRemotePrinterState,
   });
-  useFilamentProfileSync({
+  const filamentSync = useFilamentProfileSync({
     hydrated: value.hydrated,
-    profiles: value.settings.profiles,
-    customFilaments: value.settings.customFilaments,
+    state: filamentStateOf(value.settings),
     applyRemoteFilamentState: value.applyRemoteFilamentState,
   });
 
   return (
     <AppSettingsContext.Provider
-      value={{ ...value, accountSyncEnabled: signedIn, forgetRemotePrinter }}
+      value={{ ...value, accountSyncEnabled: signedIn, forgetRemotePrinter, filamentSync }}
     >
       {children}
     </AppSettingsContext.Provider>
