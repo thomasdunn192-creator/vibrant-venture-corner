@@ -137,6 +137,12 @@ function PrivacyPage() {
             </p>
 
             <h2 className={headingClass}>Questions or data deletion</h2>
+            <p className="mb-3">
+              To permanently delete your account and its stored data, sign in, open the Account
+              menu, and choose Delete my account. This also clears settings, history, and the
+              current chat from this browser where possible. Copies on other devices and content
+              already sent to the AI provider cannot be erased here.
+            </p>
             <p>
               For privacy questions or to ask for your account data to be deleted, contact:{" "}
               <span className="font-medium text-foreground">[YOUR CONTACT EMAIL]</span>

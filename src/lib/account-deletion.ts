@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const selfAccountDeletionInput = z.object({ confirmation: z.literal("DELETE") }).strict();
+
 export const accountDeletionInput = z.object({ userId: z.string().uuid(), confirmation: z.literal("DELETE") });
 
 /** Shared deletion rules and sequence; no account details are written to analytics. */

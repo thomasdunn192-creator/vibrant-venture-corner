@@ -24,3 +24,8 @@
 - [x] Signed-in sync status with retry/backoff
 - [x] Tighter size limits (notes 2000, manufacturer 100, 30 printers), lenient loading
 - [x] Tests
+
+# Self-service account deletion
+- [x] Add confirmed self-service deletion, limited to the verified caller, with shared account-data cleanup.
+- [x] Add account-menu access and explain device/AI-copy limits on the confirmation and privacy page.
+- [x] Test safeguards and verify deletion with a disposable signed-in account, then commit.

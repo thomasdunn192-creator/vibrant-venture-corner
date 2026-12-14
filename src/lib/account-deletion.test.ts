@@ -1,6 +1,6 @@
 // @ts-ignore -- bun provides this module at test time
 import { expect, test } from "bun:test";
-import { accountDeletionInput, assertAccountDeletionAllowed, deleteAccountData, type AccountDeletionSteps } from "./account-deletion";
+import { accountDeletionInput, selfAccountDeletionInput, assertAccountDeletionAllowed, deleteAccountData, type AccountDeletionSteps } from "./account-deletion";
 
 test("deletion requires explicit DELETE confirmation and a valid account ID", () => {
   expect(accountDeletionInput.safeParse({ userId: "00000000-0000-4000-8000-000000000001", confirmation: "DELETE" }).success).toBe(true);
@@ -44,4 +44,13 @@ test("row cleanup failure does not delete the account identity", async () => {
   const calls: string[] = [];
   await expect(deleteAccountData(steps(calls, "removeActivity"))).rejects.toThrow("failed");
   expect(calls).not.toContain("removeAccount");
+});
+
+test("self-service deletion requires explicit DELETE confirmation", () => {
+  expect(selfAccountDeletionInput.safeParse({ confirmation: "DELETE" }).success).toBe(true);
+  expect(selfAccountDeletionInput.safeParse({ confirmation: "delete" }).success).toBe(false);
+  expect(selfAccountDeletionInput.safeParse({}).success).toBe(false);
+});
+test("self-service deletion cannot specify another account", () => {
+  expect(selfAccountDeletionInput.safeParse({ confirmation: "DELETE", userId: "00000000-0000-4000-8000-000000000001" }).success).toBe(false);
 });
