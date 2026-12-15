@@ -83,7 +83,7 @@ export function AppShell({ children }: AppShellProps) {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Printer className="h-5 w-5" />
             </div>
-            <span className="hidden sm:inline">PrintOps</span>
+            <span className="hidden sm:inline">3DPrintTune</span>
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex">

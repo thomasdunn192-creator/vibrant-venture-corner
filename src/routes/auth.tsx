@@ -13,17 +13,17 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
   head: () => ({
     meta: [
-      { title: "Sign in — PrintOps" },
+      { title: "Sign in — 3DPrintTune" },
       {
         name: "description",
         content:
-          "Sign in to PrintOps to sync your printer and filament settings and troubleshooting history across devices — or keep browsing as a guest.",
+          "Sign in to 3DPrintTune to sync your printer and filament settings and troubleshooting history across devices — or keep browsing as a guest.",
       },
-      { property: "og:title", content: "Sign in — PrintOps" },
+      { property: "og:title", content: "Sign in — 3DPrintTune" },
       {
         property: "og:description",
         content:
-          "Sign in to PrintOps to sync your printer and filament settings and troubleshooting history across devices — or keep browsing as a guest.",
+          "Sign in to 3DPrintTune to sync your printer and filament settings and troubleshooting history across devices — or keep browsing as a guest.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -103,7 +103,7 @@ function AuthPage() {
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Printer className="h-5 w-5" />
           </div>
-          PrintOps
+          3DPrintTune
         </div>
         <Card>
           <CardHeader>
@@ -168,7 +168,7 @@ function AuthPage() {
               </p>
             </div>
             <p className="text-center text-xs text-muted-foreground">
-              Learn how PrintOps handles your data on our{" "}
+              Learn how 3DPrintTune handles your data on our{" "}
               <Link to="/privacy" className="text-primary underline underline-offset-4">
                 Privacy page
               </Link>

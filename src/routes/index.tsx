@@ -12,13 +12,13 @@ export const Route = createFileRoute("/")({
   component: HomePage,
   head: () => ({
     meta: [
-      { title: "PrintOps — Dial in your printer. Fix problems fast." },
+      { title: "3DPrintTune — Dial in your printer. Fix problems fast." },
       {
         name: "description",
         content:
           "Setup, filament settings, and troubleshooting companion for desktop 3D printers including MakerGear Ultra One, Bambu Lab P1S, Prusa, and Creality.",
       },
-      { property: "og:title", content: "PrintOps — Dial in your printer. Fix problems fast." },
+      { property: "og:title", content: "3DPrintTune — Dial in your printer. Fix problems fast." },
       {
         property: "og:description",
         content:
@@ -64,7 +64,7 @@ function HomePage() {
         <section className="text-center">
           <div className="mx-auto max-w-2xl">
             <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              PrintOps
+              3DPrintTune
             </h1>
             <p className="mt-4 text-lg text-muted-foreground">
               Dial in your printer. Fix problems fast.

@@ -31,13 +31,13 @@ export const Route = createFileRoute("/history")({
   component: HistoryPage,
   head: () => ({
     meta: [
-      { title: "My Troubleshooting History — PrintOps" },
+      { title: "My Troubleshooting History — 3DPrintTune" },
       {
         name: "description",
         content:
           "Review the symptoms you looked into and the AI answers you saved, with your own notes and outcomes.",
       },
-      { property: "og:title", content: "My Troubleshooting History — PrintOps" },
+      { property: "og:title", content: "My Troubleshooting History — 3DPrintTune" },
       {
         property: "og:description",
         content:

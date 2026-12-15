@@ -84,13 +84,13 @@ export const Route = createFileRoute("/filament")({
   component: FilamentPage,
   head: () => ({
     meta: [
-      { title: "Filament Settings — PrintOps" },
+      { title: "Filament Settings — 3DPrintTune" },
       {
         name: "description",
         content:
           "Recommended per-printer, per-filament settings for PLA, PETG, ABS, ASA, TPU, and Nylon. Editable and resettable.",
       },
-      { property: "og:title", content: "Filament Settings — PrintOps" },
+      { property: "og:title", content: "Filament Settings — 3DPrintTune" },
       {
         property: "og:description",
         content:

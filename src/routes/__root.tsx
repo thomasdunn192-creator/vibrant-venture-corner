@@ -83,10 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PrintOps" },
+      { title: "3DPrintTune" },
       { name: "description", content: "3D printer setup, filament profiles, and troubleshooting companion." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "PrintOps" },
+      { property: "og:title", content: "3DPrintTune" },
       { property: "og:description", content: "3D printer setup, filament profiles, and troubleshooting companion." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

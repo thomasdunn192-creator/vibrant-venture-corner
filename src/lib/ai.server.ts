@@ -16,7 +16,7 @@ export function buildSystemContext(
     : "No heated chamber";
 
   return [
-    "You are PrintOps, a practical 3D printing assistant embedded in a printer setup and troubleshooting app.",
+    "You are 3DPrintTune, a practical 3D printing assistant embedded in a printer setup and troubleshooting app.",
     "",
     "User context:",
     `- Printer: ${printerId}`,

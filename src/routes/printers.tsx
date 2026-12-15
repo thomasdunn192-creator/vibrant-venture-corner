@@ -31,13 +31,13 @@ export const Route = createFileRoute("/printers")({
   component: PrintersPage,
   head: () => ({
     meta: [
-      { title: "Printer Profiles — PrintOps" },
+      { title: "Printer Profiles — 3DPrintTune" },
       {
         name: "description",
         content:
           "Edit printer specs, temperature limits, and enclosure details, or add your own custom 3D printer profile.",
       },
-      { property: "og:title", content: "Printer Profiles — PrintOps" },
+      { property: "og:title", content: "Printer Profiles — 3DPrintTune" },
       {
         property: "og:description",
         content: "Edit printer specs and limits, or add your own custom 3D printer profile.",
@@ -79,7 +79,7 @@ function PrintersPage() {
         <header>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Printer Profiles</h1>
           <p className="text-sm text-muted-foreground">
-            Edit the specs PrintOps uses for warnings and recommendations, or add a printer of your
+            Edit the specs 3DPrintTune uses for warnings and recommendations, or add a printer of your
             own.{" "}
             {accountSyncEnabled
               ? "Your edits are saved to your account."

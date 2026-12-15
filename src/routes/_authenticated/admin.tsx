@@ -24,15 +24,15 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
   head: () => ({
     meta: [
-      { title: "Usage metrics & accounts — PrintOps admin" },
+      { title: "Usage metrics & accounts — 3DPrintTune admin" },
       {
         name: "description",
-        content: "Admin dashboard for PrintOps usage metrics and secure user account management.",
+        content: "Admin dashboard for 3DPrintTune usage metrics and secure user account management.",
       },
-      { property: "og:title", content: "Usage metrics & accounts — PrintOps admin" },
+      { property: "og:title", content: "Usage metrics & accounts — 3DPrintTune admin" },
       {
         property: "og:description",
-        content: "Admin dashboard for PrintOps usage metrics and secure user account management.",
+        content: "Admin dashboard for 3DPrintTune usage metrics and secure user account management.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -65,7 +65,7 @@ const RANGES = [
 
 function buildCsv(metrics: UsageMetrics, range: string): string {
   const rows: string[] = [];
-  rows.push(`PrintOps usage metrics — ${range}`);
+  rows.push(`3DPrintTune usage metrics — ${range}`);
   rows.push("");
 
   rows.push(`Summary`);
@@ -108,7 +108,7 @@ function downloadCsv(metrics: UsageMetrics, range: string) {
   const a = document.createElement("a");
   const date = new Date().toISOString().slice(0, 10);
   a.href = url;
-  a.download = `printops-metrics-${range}-${date}.csv`;
+  a.download = `3dprinttune-metrics-${range}-${date}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

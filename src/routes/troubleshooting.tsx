@@ -69,13 +69,13 @@ export const Route = createFileRoute("/troubleshooting")({
   component: TroubleshootingPage,
   head: () => ({
     meta: [
-      { title: "Troubleshooting & AI Chat — PrintOps" },
+      { title: "Troubleshooting & AI Chat — 3DPrintTune" },
       {
         name: "description",
         content:
           "Common 3D printing symptoms and fixes, plus an AI assistant that knows your printer and current settings.",
       },
-      { property: "og:title", content: "Troubleshooting & AI Chat — PrintOps" },
+      { property: "og:title", content: "Troubleshooting & AI Chat — 3DPrintTune" },
       {
         property: "og:description",
         content:

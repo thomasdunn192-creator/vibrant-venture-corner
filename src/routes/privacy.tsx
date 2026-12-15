@@ -7,17 +7,17 @@ export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
   head: () => ({
     meta: [
-      { title: "Privacy — PrintOps" },
+      { title: "Privacy — 3DPrintTune" },
       {
         name: "description",
         content:
-          "How PrintOps stores browser settings, account data, chat photos, usage activity, and AI chat content.",
+          "How 3DPrintTune stores browser settings, account data, chat photos, usage activity, and AI chat content.",
       },
-      { property: "og:title", content: "Privacy — PrintOps" },
+      { property: "og:title", content: "Privacy — 3DPrintTune" },
       {
         property: "og:description",
         content:
-          "Plain-language details about PrintOps data storage, AI chats, analytics, and retention.",
+          "Plain-language details about 3DPrintTune data storage, AI chats, analytics, and retention.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -34,7 +34,7 @@ function PrivacyPage() {
       <div className="mx-auto max-w-3xl">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Privacy</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          This page explains what PrintOps keeps on your device, stores in your account, and sends
+          This page explains what 3DPrintTune keeps on your device, stores in your account, and sends
           to services that help run the app.
         </p>
 
@@ -53,7 +53,7 @@ function PrivacyPage() {
             </p>
 
             <h2 className={headingClass}>Stored in your account</h2>
-            <p>If you sign in, PrintOps stores these items in your account:</p>
+            <p>If you sign in, 3DPrintTune stores these items in your account:</p>
             <ul className={listClass}>
               <li>Custom printers and edits to printer profiles.</li>
               <li>Filament settings, custom filaments, manufacturers, and notes.</li>
@@ -73,10 +73,10 @@ function PrivacyPage() {
               information in chats or photos.
             </p>
 
-            <h2 className={headingClass}>PrintOps usage activity</h2>
+            <h2 className={headingClass}>3DPrintTune usage activity</h2>
             <ul className={listClass}>
               <li>
-                PrintOps records page views and feature use, including which printer and filament
+                3DPrintTune records page views and feature use, including which printer and filament
                 type is selected and which buttons are used.
               </li>
               <li>
@@ -120,7 +120,7 @@ function PrivacyPage() {
 
             <h2 className={headingClass}>Data retention</h2>
             <ul className={listClass}>
-              <li>PrintOps usage activity records are deleted after 365 days.</li>
+              <li>3DPrintTune usage activity records are deleted after 365 days.</li>
               <li>Hashed guest IP addresses are cleared from activity records after 30 days.</li>
               <li>
                 Lovable keeps detailed visitor analytics for 90 days and daily summaries for one

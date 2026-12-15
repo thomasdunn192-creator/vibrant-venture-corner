@@ -17,13 +17,13 @@ export const Route = createFileRoute("/setup")({
   component: SetupPage,
   head: () => ({
     meta: [
-      { title: "Setup & Calibration — PrintOps" },
+      { title: "Setup & Calibration — 3DPrintTune" },
       {
         name: "description",
         content:
           "Step-by-step setup and calibration guides for MakerGear Ultra One, Bambu Lab P1S, Prusa, and Creality 3D printers.",
       },
-      { property: "og:title", content: "Setup & Calibration — PrintOps" },
+      { property: "og:title", content: "Setup & Calibration — 3DPrintTune" },
       {
         property: "og:description",
         content:

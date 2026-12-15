@@ -10,10 +10,10 @@ export const Route = createFileRoute("/_authenticated/account")({
   component: MyAccountPage,
   head: () => ({
     meta: [
-      { title: "My Account — PrintOps" },
-      { name: "description", content: "View your PrintOps account information and manage permanent account deletion." },
-      { property: "og:title", content: "My Account — PrintOps" },
-      { property: "og:description", content: "Your PrintOps account details and account deletion options." },
+      { title: "My Account — 3DPrintTune" },
+      { name: "description", content: "View your 3DPrintTune account information and manage permanent account deletion." },
+      { property: "og:title", content: "My Account — 3DPrintTune" },
+      { property: "og:description", content: "Your 3DPrintTune account details and account deletion options." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
