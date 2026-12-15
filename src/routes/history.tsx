@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import ReactMarkdown from "react-markdown";
 
 import { supabase } from "@/integrations/supabase/client";
 
@@ -199,7 +200,21 @@ function EntryCard({
             <p className="mb-1 flex items-center gap-1 text-xs font-semibold text-muted-foreground">
               <Bot className="h-3.5 w-3.5" /> Assistant
             </p>
-            <p className="whitespace-pre-wrap">{entry.answer}</p>
+            <div className="leading-relaxed">
+              <ReactMarkdown
+                components={{
+                  p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+                  ul: ({ children }) => <ul className="mb-2 list-disc pl-4 last:mb-0">{children}</ul>,
+                  ol: ({ children }) => <ol className="mb-2 list-decimal pl-4 last:mb-0">{children}</ol>,
+                  li: ({ children }) => <li className="mb-0.5">{children}</li>,
+                  strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
+                  em: ({ children }) => <em className="italic">{children}</em>,
+                  code: ({ children }) => <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">{children}</code>,
+                }}
+              >
+                {entry.answer}
+              </ReactMarkdown>
+            </div>
           </div>
         )}
 

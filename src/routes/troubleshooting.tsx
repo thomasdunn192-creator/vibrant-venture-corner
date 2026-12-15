@@ -307,6 +307,7 @@ function ChatPanel({ pending, signedIn, onSaveExchange }: ChatPanelProps) {
       setInput("");
       setError(null);
       setPhoto(null);
+      const priorMessages = messagesRef.current.slice(-10).map(({ role, content }) => ({ role, content }));
       const userIndex = messagesRef.current.length;
       setMessages((prev) => [
         ...prev,
@@ -360,7 +361,7 @@ function ChatPanel({ pending, signedIn, onSaveExchange }: ChatPanelProps) {
                 current: profile.chamberTempC.current,
               },
             },
-            messages: [{ role: "user", content: userText }],
+            messages: [...priorMessages, { role: "user", content: userText }],
             topic: userText,
             ...(imageDataUrl ? { imageDataUrl } : {}),
           },

@@ -121,7 +121,13 @@ function NumberField({
   onChange,
   onCommit,
 }: NumberFieldProps) {
-  const modified = value !== defaultValue;
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => {
+    setDraft(String(value));
+  }, [value]);
+  const draftNumber = draft.trim() !== "" ? parseFloat(draft) : NaN;
+  const activeValue = Number.isFinite(draftNumber) ? draftNumber : value;
+  const modified = activeValue !== defaultValue;
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
@@ -135,9 +141,21 @@ function NumberField({
       <div className="relative">
         <Input
           type="number"
-          value={value}
-          onChange={(e) => onChange(parseFloat(e.target.value))}
-          onBlur={(e) => onCommit?.(parseFloat(e.target.value))}
+          value={draft}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            const parsed = parseFloat(e.target.value);
+            if (e.target.value.trim() !== "" && Number.isFinite(parsed)) onChange(parsed);
+          }}
+          onBlur={() => {
+            const parsed = parseFloat(draft);
+            if (Number.isFinite(parsed)) {
+              onChange(parsed);
+              onCommit?.(parsed);
+            } else {
+              setDraft(String(value));
+            }
+          }}
           className={cn(
             "pr-10",
             modified && "border-primary/50 ring-1 ring-primary/20",
