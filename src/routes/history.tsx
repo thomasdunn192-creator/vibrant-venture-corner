@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Bot, History as HistoryIcon, MessageSquareText, Sparkles, Trash2 } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
+import { useAppSettingsContext } from "@/components/app-settings-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getPrinterById } from "@/lib/printers";
+import { getPrinterById, type Printer } from "@/lib/printers";
 import {
   OUTCOME_LABELS,
   useTroubleshootingLog,
@@ -52,6 +53,7 @@ const OUTCOMES: LogOutcome[] = ["open", "resolved", "unresolved", "testing"];
 function HistoryPage() {
   const { entries, hydrated, signedIn, syncing, updateEntry, deleteEntry, clearAll } =
     useTroubleshootingLog();
+  const { printers: allPrinters } = useAppSettingsContext();
   const [printerFilter, setPrinterFilter] = useState("all");
   const [outcomeFilter, setOutcomeFilter] = useState("all");
 
@@ -90,7 +92,7 @@ function HistoryPage() {
                 <SelectItem value="all">All printers</SelectItem>
                 {printers.map((id) => (
                   <SelectItem key={id} value={id}>
-                    {getPrinterById(id).shortName}
+                    {getPrinterById(id, allPrinters).shortName}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -140,6 +142,7 @@ function HistoryPage() {
               <EntryCard
                 key={entry.id}
                 entry={entry}
+                printers={allPrinters}
                 onUpdate={(patch) => updateEntry(entry.id, patch)}
                 onDelete={() => deleteEntry(entry.id)}
               />
@@ -153,10 +156,12 @@ function HistoryPage() {
 
 function EntryCard({
   entry,
+  printers,
   onUpdate,
   onDelete,
 }: {
   entry: LogEntry;
+  printers: Printer[];
   onUpdate: (patch: Partial<Omit<LogEntry, "id">>) => void;
   onDelete: () => void;
 }) {
@@ -171,7 +176,9 @@ function EntryCard({
             <Badge variant="secondary" className="capitalize">
               {entry.kind}
             </Badge>
-            {entry.printerId && <span>{getPrinterById(entry.printerId).shortName}</span>}
+            {entry.printerId && (
+              <span>{getPrinterById(entry.printerId, printers).shortName}</span>
+            )}
             {entry.filamentType && <span>· {entry.filamentType}</span>}
             <span>· {new Date(entry.occurredAt).toLocaleString()}</span>
           </div>

@@ -267,7 +267,7 @@ interface ChatPanelProps {
 }
 
 function ChatPanel({ pending, signedIn, onSaveExchange }: ChatPanelProps) {
-  const { settings } = useAppSettingsContext();
+  const { settings, printers } = useAppSettingsContext();
   const { messages, setMessages, savedIndexes, setSavedIndexes } = useChatSession();
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -420,7 +420,7 @@ function ChatPanel({ pending, signedIn, onSaveExchange }: ChatPanelProps) {
           AI Assistant
         </CardTitle>
         <CardDescription>
-          Context: {getPrinterById(settings.selectedPrinterId).shortName} ·{" "}
+          Context: {getPrinterById(settings.selectedPrinterId, printers).shortName} ·{" "}
           {settings.selectedFilamentType}
         </CardDescription>
       </CardHeader>
@@ -635,7 +635,7 @@ function FormattedMessage({ text, markdown }: { text: string; markdown?: boolean
 }
 
 function TroubleshootingPage() {
-  const { settings, setSelectedPrinterId } = useAppSettingsContext();
+  const { settings, setSelectedPrinterId, printers } = useAppSettingsContext();
   const [pending, setPending] = useState<PendingMessage | null>(null);
   const [guestSavedSymptom, setGuestSavedSymptom] = useState<string | null>(null);
   const chatRef = useRef<HTMLDivElement>(null);
@@ -649,7 +649,7 @@ function TroubleshootingPage() {
   }, [guestSavedSymptom]);
 
   const askAi = (symptom: string) => {
-    const text = `I'm having ${symptom.toLowerCase()} on my ${getPrinterById(settings.selectedPrinterId).name}. What should I check and fix?`;
+    const text = `I'm having ${symptom.toLowerCase()} on my ${getPrinterById(settings.selectedPrinterId, printers).name}. What should I check and fix?`;
     setPending({ text, nonce: Date.now() });
     track({
       eventName: "ask_ai_pressed",
