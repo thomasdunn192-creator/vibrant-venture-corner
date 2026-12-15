@@ -50,6 +50,8 @@ import { chatWithAssistant } from "@/lib/ai.functions";
 import {
   ACCEPTED_IMAGE_ACCEPT_ATTR,
   MAX_MESSAGE_LENGTH,
+  MAX_HISTORY_MESSAGES,
+  MAX_HISTORY_MESSAGE_LENGTH,
   validateImageFile,
 } from "@/lib/ai-limits";
 import { readFileAsDataUrl, uploadChatPhoto } from "@/lib/chat-photo";
@@ -307,7 +309,9 @@ function ChatPanel({ pending, signedIn, onSaveExchange }: ChatPanelProps) {
       setInput("");
       setError(null);
       setPhoto(null);
-      const priorMessages = messagesRef.current.slice(-10).map(({ role, content }) => ({ role, content }));
+      const priorMessages = messagesRef.current
+        .slice(-MAX_HISTORY_MESSAGES)
+        .map(({ role, content }) => ({ role, content: content.slice(0, MAX_HISTORY_MESSAGE_LENGTH) }));
       const userIndex = messagesRef.current.length;
       setMessages((prev) => [
         ...prev,

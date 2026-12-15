@@ -3,7 +3,12 @@ import { generateText } from "ai";
 import { z } from "zod";
 import { buildSystemContext, createLovableAiGatewayProvider } from "./ai.server";
 import { assertChatRateLimit } from "./rate-limit.server";
-import { MAX_IMAGE_DATA_URL_LENGTH, MAX_MESSAGE_LENGTH } from "./ai-limits";
+import {
+  MAX_HISTORY_MESSAGE_LENGTH,
+  MAX_HISTORY_MESSAGES,
+  MAX_IMAGE_DATA_URL_LENGTH,
+  MAX_MESSAGE_LENGTH,
+} from "./ai-limits";
 import type { FilamentProfile } from "./filaments";
 import type { PrinterId } from "./printers";
 
@@ -27,9 +32,18 @@ const chatInputSchema = z.object({
   messages: z.array(
     z.object({
       role: z.enum(["system", "user", "assistant"]),
-      content: z.string().max(MAX_MESSAGE_LENGTH),
+      content: z.string().max(MAX_HISTORY_MESSAGE_LENGTH),
     }),
-  ).max(5),
+  )
+    .min(1)
+    .max(MAX_HISTORY_MESSAGES + 1)
+    .refine(
+      (messages) => {
+        const last = messages[messages.length - 1];
+        return last?.role === "user" && last.content.length <= MAX_MESSAGE_LENGTH;
+      },
+      { message: `Your message must be ${MAX_MESSAGE_LENGTH} characters or fewer.` },
+    ),
   topic: z.string().max(200).optional(),
   imageDataUrl: z
     .string()

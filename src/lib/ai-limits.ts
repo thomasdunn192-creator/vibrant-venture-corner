@@ -1,5 +1,9 @@
 export const MAX_MESSAGE_LENGTH = 1500;
 
+/** Earlier turns sent as chat memory (AI answers can be longer than a question). */
+export const MAX_HISTORY_MESSAGES = 10;
+export const MAX_HISTORY_MESSAGE_LENGTH = 8000;
+
 /** Max photo upload size for the AI chat (5MB). */
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
